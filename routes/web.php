@@ -16,6 +16,7 @@ use App\Http\Controllers\ServerMaintenanceController;
 use App\Http\Controllers\AssetTypeController;
 use App\Http\Controllers\ITSupportAssetController;
 use App\Http\Controllers\BeritaAcaraController;
+use App\Http\Controllers\TicketChatController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -104,6 +105,10 @@ Route::get('/admin/reports', [AdminController::class, 'report'])
 Route::get('/admin/users', [AdminController::class, 'users'])
     ->middleware('admin')
     ->name('admin.users.index');
+
+Route::post('/admin/users', [AdminController::class, 'storeUser'])
+    ->middleware('admin')
+    ->name('admin.users.store');
 
 Route::post('/admin/users/{user}/approve', [UserApprovalController::class, 'approve'])
     ->middleware('admin')
@@ -220,6 +225,20 @@ Route::post('/it-support/tickets/{ticket}/resolve', [ITSupportController::class,
     ->middleware(['auth', 'role:IT Support'])
     ->name('it-support.tickets.resolve');
 
+// LIVE CHAT IT SUPPORT
+
+Route::get('/it-support/tickets/{ticket}/chat', [TicketChatController::class, 'index'])
+    ->middleware(['auth', 'role:IT Support'])
+    ->name('it-support.tickets.chat.index');
+
+Route::post('/it-support/tickets/{ticket}/chat', [TicketChatController::class, 'store'])
+    ->middleware(['auth', 'role:IT Support'])
+    ->name('it-support.tickets.chat.store');
+
+Route::post('/it-support/tickets/{ticket}/handling-method', [ITSupportController::class, 'changeHandlingMethod'])
+    ->middleware(['auth', 'role:IT Support'])
+    ->name('it-support.tickets.handling-method');
+
 Route::get('/it-support/berita-acara', [BeritaAcaraController::class, 'index'])
     ->middleware(['auth', 'role:IT Support'])
     ->name('it-support.berita-acara.index');
@@ -267,9 +286,29 @@ Route::get('/user/tickets', [TicketController::class, 'index'])
     ->middleware(['auth', 'role:User'])
     ->name('tickets.index');
 
+Route::get('/user/tickets/history', [TicketController::class, 'history'])
+    ->middleware(['auth', 'role:User'])
+    ->name('tickets.history');
+
 Route::get('/user/tickets/{ticket}', [TicketController::class, 'show'])
     ->middleware(['auth', 'role:User'])
     ->name('tickets.show');
+
+//chat live
+
+Route::get('/user/tickets/{ticket}/chat', [TicketChatController::class, 'index'])
+    ->middleware(['auth', 'role:User'])
+    ->name('tickets.chat.index');
+
+Route::post('/user/tickets/{ticket}/chat', [TicketChatController::class, 'store'])
+    ->middleware(['auth', 'role:User'])
+    ->name('tickets.chat.store');
+
+//remote
+
+Route::post('/user/tickets/{ticket}/remote-information', [TicketController::class, 'submitRemoteInformation'])
+    ->middleware(['auth', 'role:User'])
+    ->name('tickets.remote-information');
 
 Route::post('/user/tickets/{ticket}/close', [TicketController::class, 'close'])
     ->middleware(['auth', 'role:User'])

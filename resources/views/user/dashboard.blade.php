@@ -1,49 +1,316 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@extends('layouts.user')
 
-    <title>Dashboard User - IT Helpdesk Gateway</title>
+@section('title', 'Dashboard User - IT Helpdesk Gateway')
 
-    <link rel="stylesheet" href="{{ asset('css/user/dashboard.css') }}">
-</head>
+@section('styles')
+<style>
+    /* KONTEN UTAMA */
 
-<body>
+    .welcome {
+        margin-bottom: 24px;
+    }
 
-<header class="header">
-    <div class="brand">
-        <img src="{{ asset('images/gateway-logo.webp') }}" alt="Gateway Logo">
+    .welcome h2 {
+        margin: 0 0 7px;
+        color: #172033;
+        font-size: 27px;
+        letter-spacing: -.4px;
+    }
 
-        <div class="brand-text">
-            <h1>IT Helpdesk Gateway</h1>
-            <p>User / Karyawan Dashboard</p>
-        </div>
-    </div>
+    .welcome p {
+        margin: 0;
+        color: #6b7280;
+        font-size: 14px;
+        line-height: 1.6;
+    }
 
-    <div class="user-info">
-        <div>
-            {{ auth()->user()->name }}
-        </div>
+    /* STATISTIK */
 
-        <div class="role">
-            User
-        </div>
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
 
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
+    .stat-card {
+        min-width: 0;
+        padding: 22px;
+        background: #ffffff;
+        border: 1px solid #eef2f7;
+        border-radius: 16px;
+        box-shadow: 0 3px 15px rgba(15, 23, 42, .045);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
 
-            <button type="submit" class="logout-btn">
-                Logout
-            </button>
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .08);
+    }
 
-        </form>
+    .stat-card .label {
+        margin-bottom: 10px;
+        color: #6b7280;
+        font-size: 13px;
+    }
 
-    </div>
-</header>
+    .stat-card .number {
+        color: #2563eb;
+        font-size: 30px;
+        font-weight: bold;
+        overflow-wrap: anywhere;
+    }
 
-<main class="container">
+    /* ANTRIAN TIKET */
 
+    .queue-card {
+        margin-bottom: 24px;
+        padding: 24px;
+        background: #ffffff;
+        border: 1px solid #dbeafe;
+        border-left: 4px solid #2563eb;
+        border-radius: 16px;
+        box-shadow: 0 3px 15px rgba(15, 23, 42, .035);
+    }
+
+    .queue-card .label {
+        margin-bottom: 12px;
+        color: #6b7280;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .queue-number {
+        margin: 0 0 10px;
+        color: #2563eb;
+        font-size: 38px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .queue-empty {
+        margin: 0 0 10px;
+        color: #2563eb;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .queue-description {
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    /* KARTU AKSI */
+
+    .action-section {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    .action-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 220px;
+        padding: 26px;
+        background: #ffffff;
+        border: 1px solid #eef2f7;
+        border-radius: 16px;
+        box-shadow: 0 3px 15px rgba(15, 23, 42, .045);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .action-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .08);
+    }
+
+    .action-card h3 {
+        margin: 0 0 12px;
+        color: #172033;
+        font-size: 20px;
+        line-height: 1.4;
+    }
+
+    .action-card p {
+        margin: 0 0 20px;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.75;
+    }
+
+    .action-card a {
+        align-self: flex-start;
+        margin-top: auto;
+    }
+
+    /* TOMBOL */
+
+    .btn-primary,
+    .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 145px;
+        min-height: 48px;
+        padding: 11px 22px;
+        border: none;
+        border-radius: 10px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: bold;
+        line-height: 1.4;
+        cursor: pointer;
+        transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+
+    .btn-primary {
+        background: #2563eb;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, .16);
+    }
+
+    .btn-primary:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 15px rgba(37, 99, 235, .22);
+    }
+
+    .btn-secondary {
+        background: #e5edff;
+        color: #2563eb;
+    }
+
+    .btn-secondary:hover {
+        background: #dbe7ff;
+        transform: translateY(-2px);
+    }
+
+    /* RESPONSIVE TABLET */
+
+    @media (max-width: 900px) {
+        .container {
+            padding: 0 20px;
+        }
+    }
+
+    /* RESPONSIVE SMARTPHONE */
+
+    @media (max-width: 600px) {
+        .container {
+            margin: 23px auto 35px;
+            padding: 0 15px;
+        }
+
+        .welcome {
+            margin-bottom: 19px;
+        }
+
+        .welcome h2 {
+            font-size: 21px;
+            line-height: 1.4;
+        }
+
+        .welcome p {
+            font-size: 12px;
+        }
+
+        .stats {
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            padding: 14px 9px;
+            border-radius: 12px;
+        }
+
+        .stat-card .label {
+            margin-bottom: 7px;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+
+        .stat-card .number {
+            font-size: 23px;
+        }
+
+        .queue-card {
+            margin-bottom: 20px;
+            padding: 17px;
+        }
+
+        .queue-card .label {
+            font-size: 12px;
+        }
+
+        .queue-number {
+            font-size: 31px;
+        }
+
+        .queue-empty {
+            font-size: 18px;
+        }
+
+        .queue-description {
+            font-size: 12px;
+        }
+
+        .action-section {
+            grid-template-columns: 1fr;
+            gap: 13px;
+        }
+
+        .action-card {
+            min-height: auto;
+            padding: 20px;
+            border-radius: 14px;
+        }
+
+        .action-card h3 {
+            font-size: 17px;
+        }
+
+        .action-card p {
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .action-card a {
+            align-self: stretch;
+        }
+
+        .btn-primary,
+        .btn-secondary {
+            width: 100%;
+            min-height: 45px;
+            font-size: 13px;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .stat-card {
+            padding: 12px 7px;
+        }
+
+        .stat-card .label {
+            font-size: 9px;
+        }
+
+        .stat-card .number {
+            font-size: 20px;
+        }
+    }
+</style>
+@endsection
+
+@section('content')
+
+    <!-- SAPAAN -->
     <section class="welcome">
         <h2>Selamat Datang, {{ auth()->user()->name }} 👋</h2>
 
@@ -72,7 +339,6 @@
 
     </section>
 
-
     <!-- ANTRIAN TIKET HARI INI -->
     <section class="queue-card">
 
@@ -96,6 +362,7 @@
             </div>
 
             <div class="queue-description">
+
                 @if ($todayQueueTicket->status === 'open')
                     Tiket Anda sedang menunggu penilaian dan penanganan dari IT Support.
                 @else
@@ -109,6 +376,7 @@
                 <br>
 
                 {{ $ticketsBeforeMe }} tiket memiliki nomor antrian lebih dahulu.
+
             </div>
 
         @elseif ($todayQueueTicket->status === 'in_progress')
@@ -140,7 +408,8 @@
             </div>
 
             <div class="queue-description">
-                Tiket Anda telah ditutup. Terima kasih telah menggunakan IT Helpdesk Gateway.
+                Tiket Anda telah ditutup.
+                Terima kasih telah menggunakan IT Helpdesk Gateway.
             </div>
 
         @else
@@ -156,10 +425,9 @@
         @endif
 
     </section>
-    <!-- AKHIR ANTRIAN TIKET HARI INI -->
+    <!-- AKHIR ANTRIAN TIKET -->
 
-
-    <!-- ACTION CARDS -->
+    <!-- KARTU AKSI -->
     <section class="action-section">
 
         <div class="action-card">
@@ -179,8 +447,8 @@
             <h3>📋 Detail Pengerjaan</h3>
 
             <p>
-                Lihat daftar tiket yang pernah Anda buat
-                dan pantau status serta proses penyelesaiannya.
+                Lihat daftar tiket aktif yang sedang menunggu
+                atau dalam proses penanganan IT Support.
             </p>
 
             <a href="{{ route('tickets.index') }}" class="btn-secondary">
@@ -189,141 +457,6 @@
         </div>
 
     </section>
-    <!-- AKHIR ACTION CARDS -->
+    <!-- AKHIR KARTU AKSI -->
 
-
-    <!-- RIWAYAT TIKET -->
-    <section class="section">
-
-        <div class="section-header">
-            <h3>Riwayat Tiket</h3>
-        </div>
-
-        <div class="ticket-history-table-wrapper">
-
-            @if ($latestTickets->count() > 0)
-
-                <table class="ticket-history-table">
-                    <thead>
-                        <tr>
-                            <th>No. Tiket</th>
-                            <th>Judul Masalah</th>
-                            <th>Kategori</th>
-                            <th>Prioritas</th>
-                            <th>Status</th>
-                            <th>Tanggal</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach ($latestTickets as $ticket)
-                            <tr>
-                                <td>
-                                    <a
-                                        href="{{ route('tickets.show', $ticket) }}"
-                                        class="history-ticket-number"
-                                    >
-                                        {{ $ticket->ticket_number }}
-                                    </a>
-                                </td>
-
-                                <td class="history-subject">
-                                    {{ $ticket->subject }}
-                                </td>
-
-                                <td>
-                                    {{ $ticket->category->name ?? '-' }}
-                                </td>
-
-                                <td>
-                                    @if ($ticket->priority === 'low')
-                                        <span class="history-badge priority-low">
-                                            Rendah
-                                        </span>
-                                    @elseif ($ticket->priority === 'medium')
-                                        <span class="history-badge priority-medium">
-                                            Sedang
-                                        </span>
-                                    @elseif ($ticket->priority === 'high')
-                                        <span class="history-badge priority-high">
-                                            Tinggi
-                                        </span>
-                                    @elseif ($ticket->priority === 'critical')
-                                        <span class="history-badge priority-critical">
-                                            Kritis
-                                        </span>
-                                    @else
-                                        <span class="history-badge priority-unset">
-                                            Belum Dinilai
-                                        </span>
-                                    @endif
-                                </td>
-
-                                <td>
-                                    @if ($ticket->reopen_reason !== null && $ticket->status === 'in_progress')
-                                        <span class="history-badge status-reopened">
-                                            Perbaikan Ulang
-                                        </span>
-                                    @elseif ($ticket->status === 'open')
-                                        <span class="history-badge status-open">
-                                            Menunggu
-                                        </span>
-                                    @elseif ($ticket->status === 'assigned')
-                                        <span class="history-badge status-assigned">
-                                            Ditugaskan
-                                        </span>
-                                    @elseif ($ticket->status === 'in_progress')
-                                        <span class="history-badge status-in-progress">
-                                            Diproses
-                                        </span>
-                                    @elseif ($ticket->status === 'resolved')
-                                        <span class="history-badge status-resolved">
-                                            Selesai
-                                        </span>
-                                    @elseif ($ticket->status === 'closed')
-                                        <span class="history-badge status-closed">
-                                            Ditutup
-                                        </span>
-                                    @else
-                                        <span class="history-badge status-unknown">
-                                            {{ ucfirst($ticket->status) }}
-                                        </span>
-                                    @endif
-                                </td>
-
-                                <td class="history-date">
-                                    {{ $ticket->created_at->format('d/m/Y H:i') }}
-                                </td>
-
-                                <td>
-                                    <a
-                                        href="{{ route('tickets.show', $ticket) }}"
-                                        class="history-detail-button"
-                                    >
-                                        Lihat Detail
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-
-            @else
-
-                <div class="empty">
-                    Belum ada tiket yang dibuat.
-                </div>
-
-            @endif
-
-        </div>
-
-    </section>
-
-    <!-- AKHIR RIWAYAT TIKET -->
-
-</main>
-
-</body>
-</html>
+@endsection

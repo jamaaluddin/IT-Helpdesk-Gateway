@@ -20,7 +20,9 @@ use Laravel\Sanctum\HasApiTokens;
     'phone',
     'password',
     'status',
+    'approved_at',
 ])]
+
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

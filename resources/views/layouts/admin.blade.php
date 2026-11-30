@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>@yield('title', 'IT Support - IT Helpdesk Gateway')</title>
+    <title>@yield('title', 'Admin - IT Helpdesk Gateway')</title>
 
     <style>
         * {
@@ -45,15 +45,15 @@
         }
 
         /* =========================
-           SIDEBAR IT SUPPORT
+           SIDEBAR
         ========================== */
 
         .sidebar {
             width: 250px;
             flex: 0 0 250px;
-            background: #4c1d95;
+            background: #064e3b;
             color: white;
-            padding: 24px 14px;
+            padding: 24px 18px;
             position: fixed;
             left: 0;
             top: 0;
@@ -69,9 +69,8 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 0 3px 22px;
-            margin-bottom: 18px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 0 8px 25px;
+            margin-bottom: 20px;
         }
 
         .sidebar-brand img {
@@ -79,7 +78,7 @@
             height: 48px;
             object-fit: contain;
             background: white;
-            border-radius: 9px;
+            border-radius: 10px;
             padding: 5px;
         }
 
@@ -91,20 +90,15 @@
         .sidebar-brand p {
             margin-top: 3px;
             font-size: 11px;
-            color: #ddd6fe;
-        }
-
-        .menu-section {
-            margin-bottom: 19px;
+            color: #a7f3d0;
         }
 
         .menu-title {
-            font-size: 10px;
+            font-size: 11px;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: #c4b5fd;
-            font-weight: 700;
-            margin: 0 10px 9px;
+            color: #a7f3d0;
+            margin: 0 10px 10px;
         }
 
         .menu {
@@ -116,61 +110,72 @@
         .menu a {
             display: flex;
             align-items: center;
-            gap: 11px;
-            padding: 10px 12px;
+            gap: 12px;
+            padding: 11px 12px;
             border-radius: 9px;
-            font-size: 13px;
-            color: #f5f3ff;
+            font-size: 14px;
+            color: #ecfdf5;
             transition: background 0.2s ease, transform 0.2s ease;
         }
 
         .menu a:hover {
             background: rgba(255, 255, 255, 0.10);
+            transform: translateX(2px);
         }
 
         .menu a.active {
-            background: #7c3aed;
+            background: #059669;
             color: white;
             font-weight: 700;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
         }
 
         .menu-icon {
             width: 22px;
             flex: 0 0 22px;
             text-align: center;
-            font-size: 15px;
+            font-size: 16px;
         }
 
         .sidebar-bottom {
-            padding-top: 3px;
+            margin-top: auto;
+            padding-top: 20px;
         }
 
         .logout-form {
-            margin-top: 0;
+            margin-top: 20px;
         }
 
         .logout-btn {
             display: block;
             width: 100%;
             border: 1px solid transparent;
-            background: #7c3aed;
+            background: #059669;
             color: white;
-            padding: 10px 11px;
+            padding: 11px;
             border-radius: 9px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 700;
-            transition: background 0.2s ease, transform 0.2s ease;
+            transition: background 0.2s ease, transform 0.15s ease,
+                box-shadow 0.2s ease;
         }
 
         .logout-btn:hover {
-            background: #6d28d9;
+            background: #047857;
             transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.18);
         }
 
         .logout-btn:active {
-            transform: translateY(0);
+            transform: translateY(1px);
+            box-shadow: none;
+        }
+
+        .logout-btn:focus-visible,
+        .menu-toggle:focus-visible,
+        .menu a:focus-visible {
+            outline: 3px solid #a7f3d0;
+            outline-offset: 3px;
         }
 
         /* =========================
@@ -197,9 +202,6 @@
         ========================== */
 
         .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 999;
             background: white;
             border-bottom: 1px solid #e5e7eb;
             padding: 18px 30px;
@@ -215,7 +217,7 @@
 
         .topbar-left h1 {
             font-size: 22px;
-            color: #4c1d95;
+            color: #064e3b;
         }
 
         .topbar-left p {
@@ -224,20 +226,20 @@
             color: #6b7280;
         }
 
-        .support-info {
+        .admin-info {
             display: flex;
             align-items: center;
             gap: 10px;
             flex-shrink: 0;
         }
 
-        .support-avatar {
+        .admin-avatar {
             width: 40px;
             height: 40px;
             flex: 0 0 40px;
             border-radius: 50%;
-            background: #ede9fe;
-            color: #5b21b6;
+            background: #d1fae5;
+            color: #065f46;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -245,13 +247,13 @@
             font-size: 15px;
         }
 
-        .support-name {
+        .admin-name {
             font-size: 13px;
             font-weight: 700;
             color: #374151;
         }
 
-        .support-role {
+        .admin-role {
             font-size: 11px;
             color: #6b7280;
             margin-top: 2px;
@@ -268,17 +270,22 @@
             flex: 0 0 40px;
             border: none;
             border-radius: 8px;
-            background: #7c3aed;
+            background: #059669;
             color: white;
             font-size: 23px;
             cursor: pointer;
             align-items: center;
             justify-content: center;
-            transition: background 0.2s ease;
+            transition: background 0.2s ease, transform 0.15s ease;
         }
 
         .menu-toggle:hover {
-            background: #6d28d9;
+            background: #047857;
+            transform: translateY(-1px);
+        }
+
+        .menu-toggle:active {
+            transform: translateY(1px);
         }
 
         /* =========================
@@ -302,12 +309,6 @@
 
             .menu-toggle {
                 display: flex;
-            }
-
-            .topbar-left {
-                display: flex;
-                align-items: center;
-                gap: 12px;
             }
 
             .sidebar {
@@ -417,16 +418,16 @@
                 white-space: nowrap;
             }
 
-            .support-info {
+            .admin-info {
                 width: auto;
                 gap: 0;
             }
 
-            .support-info > div:last-child {
+            .admin-info > div:last-child {
                 display: none;
             }
 
-            .support-avatar {
+            .admin-avatar {
                 width: 35px;
                 height: 35px;
                 flex-basis: 35px;
@@ -444,10 +445,10 @@
 
 <body>
 
-    <div class="layout" id="itSupportLayout">
+    <div class="layout" id="adminLayout">
 
         <!-- SIDEBAR -->
-        <aside class="sidebar" id="itSupportSidebar">
+        <aside class="sidebar" id="adminSidebar">
 
             <div>
 
@@ -459,139 +460,76 @@
 
                     <div>
                         <h1>IT Helpdesk</h1>
-                        <p>Gateway IT Support</p>
+                        <p>Gateway Admin</p>
                     </div>
                 </div>
 
-                <!-- MENU UTAMA -->
-                <div class="menu-section">
-
-                    <div class="menu-title">
-                        Menu Utama
-                    </div>
-
-                    <nav class="menu">
-
-                        <a
-                            href="{{ route('it-support.dashboard') }}"
-                            class="{{ request()->routeIs('it-support.dashboard') ? 'active' : '' }}"
-                        >
-                            <span class="menu-icon">🏠</span>
-                            <span>Dashboard</span>
-                        </a>
-
-                    </nav>
-
+                <div class="menu-title">
+                    Menu Utama
                 </div>
 
-                <!-- TIKET -->
-                <div class="menu-section">
+                <nav class="menu">
 
-                    <div class="menu-title">
-                        Tiket
-                    </div>
+                    <a
+                        href="{{ route('admin.dashboard') }}"
+                        class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
+                    >
+                        <span class="menu-icon">🏠</span>
+                        <span>Dashboard</span>
+                    </a>
 
-                    <nav class="menu">
+                    <a
+                        href="{{ route('admin.tickets.index') }}"
+                        class="{{ request()->routeIs('admin.tickets.*') ? 'active' : '' }}"
+                    >
+                        <span class="menu-icon">🎫</span>
+                        <span>Monitoring Tiket</span>
+                    </a>
 
-                        <a
-                            href="{{ route('it-support.tickets') }}"
-                            class="{{ request()->routeIs('it-support.tickets') && !request()->routeIs('it-support.tickets.history') ? 'active' : '' }}"
-                        >
-                            <span class="menu-icon">🎫</span>
-                            <span>Semua Tiket</span>
-                        </a>
+                    <a
+                        href="{{ route('admin.users.index') }}"
+                        class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}"
+                    >
+                        <span class="menu-icon">👥</span>
+                        <span>User Management</span>
+                    </a>
 
-                        <a
-                            href="{{ route('it-support.tickets.history') }}"
-                            class="{{ request()->routeIs('it-support.tickets.history') ? 'active' : '' }}"
-                        >
-                            <span class="menu-icon">📜</span>
-                            <span>Riwayat Tiket</span>
-                        </a>
+                    <a
+                        href="{{ route('admin.assets.index') }}"
+                        class="{{ request()->routeIs('admin.assets.*') ? 'active' : '' }}"
+                    >
+                        <span class="menu-icon">💻</span>
+                        <span>Asset Management</span>
+                    </a>
 
-                    </nav>
+                    <a
+                        href="{{ route('admin.asset-types.index') }}"
+                        class="{{ request()->routeIs('admin.asset-types.*') ? 'active' : '' }}"
+                    >
+                        <span class="menu-icon">🗂️</span>
+                        <span>Kategori Aset</span>
+                    </a>
 
-                </div>
+                    <a
+                        href="{{ route('admin.maintenance.history') }}"
+                        class="{{ request()->routeIs('admin.maintenance.history') ? 'active' : '' }}"
+                    >
+                        <span class="menu-icon">🔧</span>
+                        <span>Riwayat Maintenance</span>
+                    </a>
 
-                <!-- MAINTENANCE -->
-                <div class="menu-section">
+                    <a
+                        href="{{ route('admin.reports.index') }}"
+                        class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}"
+                    >
+                        <span class="menu-icon">📊</span>
+                        <span>Reports</span>
+                    </a>
 
-                    <div class="menu-title">
-                        Maintenance
-                    </div>
-
-                    <nav class="menu">
-
-                        <a
-                            href="{{ route('it-support.maintenance.pc') }}"
-                            class="{{ request()->routeIs('it-support.maintenance.pc') ? 'active' : '' }}"
-                        >
-                            <span class="menu-icon">💻</span>
-                            <span>PC Maintenance</span>
-                        </a>
-
-                        <a
-                            href="{{ route('it-support.maintenance.server') }}"
-                            class="{{ request()->routeIs('it-support.maintenance.server') ? 'active' : '' }}"
-                        >
-                            <span class="menu-icon">🌐</span>
-                            <span>Internet / Server</span>
-                        </a>
-
-                        <a
-                            href="{{ route('it-support.maintenance.history') }}"
-                            class="{{ request()->routeIs('it-support.maintenance.history') ? 'active' : '' }}"
-                        >
-                            <span class="menu-icon">📋</span>
-                            <span>Riwayat Maintenance</span>
-                        </a>
-
-                    </nav>
-
-                </div>
-
-                <!-- ASET -->
-                <div class="menu-section">
-
-                    <div class="menu-title">
-                        Aset
-                    </div>
-
-                    <nav class="menu">
-
-                        <a
-                            href="{{ route('it-support.assets.index') }}"
-                            class="{{ request()->routeIs('it-support.assets.*') ? 'active' : '' }}"
-                        >
-                            <span class="menu-icon">💻</span>
-                            <span>Aset Gateway</span>
-                        </a>
-
-                    </nav>
-
-                </div>
-
-                <!-- AKUN -->
-                <div class="menu-section">
-
-                    <div class="menu-title">
-                        Akun
-                    </div>
-
-                    <nav class="menu">
-
-                        <a href="#">
-                            <span class="menu-icon">👤</span>
-                            <span>Profil</span>
-                        </a>
-
-                    </nav>
-
-                </div>
+                </nav>
 
             </div>
 
-            <!-- LOGOUT -->
             <div class="sidebar-bottom">
 
                 <form
@@ -602,7 +540,7 @@
                     @csrf
 
                     <button type="submit" class="logout-btn">
-                        📜 Logout
+                        🚪 Logout
                     </button>
                 </form>
 
@@ -633,13 +571,13 @@
                         id="menuToggle"
                         aria-label="Buka menu navigasi"
                         aria-expanded="false"
-                        aria-controls="itSupportSidebar"
+                        aria-controls="adminSidebar"
                     >
                         ☰
                     </button>
 
                     <div>
-                        <h1>@yield('page-title', 'IT Support')</h1>
+                        <h1>@yield('page-title', 'Admin')</h1>
 
                         <p>
                             @yield('page-subtitle', 'IT Helpdesk Management System')
@@ -648,19 +586,19 @@
 
                 </div>
 
-                <div class="support-info">
+                <div class="admin-info">
 
-                    <div class="support-avatar">
-                        {{ strtoupper(substr(auth()->user()->name ?? 'I', 0, 1)) }}
+                    <div class="admin-avatar">
+                        {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
                     </div>
 
                     <div>
-                        <div class="support-name">
-                            {{ auth()->user()->name ?? 'IT Support' }}
+                        <div class="admin-name">
+                            {{ auth()->user()->name ?? 'Administrator' }}
                         </div>
 
-                        <div class="support-role">
-                            IT Support
+                        <div class="admin-role">
+                            Administrator
                         </div>
                     </div>
 
@@ -683,10 +621,14 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
 
-            const layout = document.getElementById('itSupportLayout');
+            const layout = document.getElementById('adminLayout');
             const menuToggle = document.getElementById('menuToggle');
             const sidebarOverlay = document.getElementById('sidebarOverlay');
             const sidebarLinks = document.querySelectorAll('.sidebar .menu a');
+
+            if (!layout || !menuToggle || !sidebarOverlay) {
+                return;
+            }
 
             function openSidebar() {
                 layout.classList.add('sidebar-open');

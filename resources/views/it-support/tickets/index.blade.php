@@ -515,6 +515,14 @@
                 <div class="ticket-filters">
 
                     <a
+                        href="{{ route('it-support.tickets', ['period' => 'all']) }}"
+                        class="filter-btn {{ $period === 'all' ? 'active' : '' }}"
+                    >
+                        Semua Periode
+                    </a>
+
+
+                    <a
                         href="{{ route('it-support.tickets', ['period' => 'today']) }}"
                         class="filter-btn {{ $period === 'today' ? 'active' : '' }}"
                     >

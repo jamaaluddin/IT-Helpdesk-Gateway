@@ -207,6 +207,10 @@
         color: #7c3aed;
     }
 
+    .status-waiting {
+        background: #ffedd5;
+        color: #c2410c;
+    }
     .status-process {
         background: #fef3c7;
         color: #d97706;
@@ -251,16 +255,45 @@
     }
 
     .description {
-        background: linear-gradient(145deg, #fafbfc, #f7f8fa);
-        padding: 17px 18px;
-        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 13px;
+        padding: 20px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .025);
+    }
+
+    .description-item {
+        padding: 14px 16px;
+        background: #f9fafb;
         border: 1px solid #edf0f5;
-        line-height: 1.7;
+        border-radius: 10px;
+    }
+
+    .description-item + .description-item {
+        margin-top: 13px;
+    }
+
+    .description-item-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #7c3aed;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        margin-bottom: 8px;
+    }
+
+    .description-item-value {
         font-size: 14px;
+        line-height: 1.7;
         color: #374151;
-        white-space: pre-wrap;
         overflow-wrap: anywhere;
-        box-shadow: inset 0 1px 3px rgba(0, 0, 0, .025);
+        white-space: pre-wrap;
+    }
+
+    .description-empty {
+        color: #9ca3af;
+        font-size: 13px;
+        font-style: italic;
     }
 
     .reopen-box {
@@ -469,6 +502,184 @@
             padding: 17px;
         }
     }
+
+    /* LIVE CHAT */
+    .chat-section {
+        margin-top: 28px;
+        padding: 22px;
+        background: #fff;
+        border: 1px solid #e9e3ff;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, .05);
+    }
+
+    .chat-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #172033;
+        margin-bottom: 6px;
+    }
+
+    .chat-subtitle {
+        color: #6b7280;
+        font-size: 12px;
+        line-height: 1.5;
+        margin-bottom: 17px;
+    }
+
+    .chat-messages {
+        height: 350px;
+        overflow-y: auto;
+        padding: 15px;
+        background: #f9fafb;
+        border: 1px solid #edf0f5;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .chat-empty {
+        margin: auto;
+        color: #9ca3af;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .chat-message {
+        display: flex;
+        flex-direction: column;
+        max-width: 78%;
+        align-self: flex-start;
+    }
+
+    .chat-message.mine {
+        align-self: flex-end;
+        align-items: flex-end;
+    }
+
+    .chat-sender {
+        font-size: 11px;
+        font-weight: 700;
+        color: #6b7280;
+        margin: 0 5px 5px;
+    }
+
+    .chat-bubble {
+        padding: 11px 14px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px 12px 12px 3px;
+        color: #374151;
+        font-size: 13px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .chat-message.mine .chat-bubble {
+        background: #7c3aed;
+        border-color: #7c3aed;
+        color: #fff;
+        border-radius: 12px 12px 3px 12px;
+    }
+
+    .chat-time {
+        margin: 5px 5px 0;
+        color: #9ca3af;
+        font-size: 10px;
+    }
+
+    .chat-form {
+        display: flex;
+        gap: 10px;
+        margin-top: 13px;
+    }
+
+    .chat-input {
+        flex: 1;
+        min-width: 0;
+        min-height: 45px;
+        max-height: 110px;
+        resize: vertical;
+        padding: 12px 14px;
+        border: 1px solid #d9dce3;
+        border-radius: 10px;
+        font-family: Arial, sans-serif;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .chat-input:focus {
+        border-color: #a78bfa;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, .10);
+    }
+
+    .chat-send-btn {
+        min-width: 90px;
+        padding: 10px 17px;
+        background: #7c3aed;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .2s ease, transform .2s ease;
+    }
+
+    .chat-send-btn:hover {
+        background: #6d28d9;
+        transform: translateY(-1px);
+    }
+
+    .chat-send-btn:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .chat-readonly {
+        margin-top: 12px;
+        padding: 11px 13px;
+        background: #f5f3ff;
+        border: 1px solid #ddd6fe;
+        border-radius: 9px;
+        color: #6d28d9;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .chat-error {
+        display: none;
+        margin-top: 10px;
+        color: #dc2626;
+        font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+        .chat-section {
+            padding: 16px;
+        }
+
+        .chat-messages {
+            height: 300px;
+        }
+
+        .chat-message {
+            max-width: 90%;
+        }
+
+        .chat-form {
+            flex-direction: column;
+        }
+
+        .chat-send-btn {
+            width: 100%;
+            min-height: 43px;
+        }
+    }
+
 </style>
 
 <main class="ticket-detail-page">
@@ -660,6 +871,11 @@
                     @elseif ($ticket->status === 'assigned')
                         <span class="badge status-assigned">Diambil</span>
 
+                    @elseif ($ticket->status === 'waiting')
+                        <span class="badge status-waiting">
+                            Menunggu Informasi User
+                        </span>
+
                     @elseif ($ticket->status === 'in_progress' && $ticket->reopen_reason)
                         <span class="badge status-process">Perbaikan Ulang</span>
 
@@ -717,12 +933,33 @@
                             </div>
                         </div>
 
-                        <div class="remote-item">
-                            <div class="remote-label">Remote Password</div>
-                            <div class="remote-value">
-                                {{ $ticket->remote_password ?? '-' }}
-                            </div>
-                        </div>
+                     <div class="remote-item">
+                    <div class="remote-label">Remote Password</div>
+
+                    <div class="remote-value" style="display: flex; align-items: center; gap: 10px;">
+                        @if ($ticket->remote_password)
+                            <input
+                                type="password"
+                                id="remotePasswordField"
+                                value="{{ $ticket->remote_password }}"
+                                readonly
+                                autocomplete="off"
+                                style="max-width: 250px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px;"
+                            >
+
+                            <button
+                                type="button"
+                                onclick="toggleRemotePassword()"
+                                id="toggleRemotePasswordButton"
+                                style="padding: 8px 12px; border: none; border-radius: 6px; background: #7c3aed; color: white; cursor: pointer;"
+                            >
+                                Lihat
+                            </button>
+                        @else
+                            -
+                        @endif
+                    </div>
+                </div>
                     </div>
                 </div>
             @endif
@@ -739,11 +976,82 @@
             </div>
         @endif
 
-        {{-- DESKRIPSI --}}
+        {{-- DESKRIPSI MASALAH --}}
+        @php
+            $descriptionText = trim($ticket->description ?? '');
+
+            $otherProblem = null;
+            $problemDescription = $descriptionText;
+
+            $hasStructuredDescription = false;
+
+            if (preg_match(
+                '/Masalah lainnya\s*:\s*(.*?)(?=\R\s*Deskripsi masalah\s*:|$)/isu',
+                $descriptionText,
+                $matches
+            )) {
+                $otherProblem = trim($matches[1]);
+                $hasStructuredDescription = true;
+            }
+
+            if (preg_match(
+                '/Deskripsi masalah\s*:\s*(.*)$/isu',
+                $descriptionText,
+                $matches
+            )) {
+                $problemDescription = trim($matches[1]);
+                $hasStructuredDescription = true;
+            }
+        @endphp
+
         <div class="ticket-row">
+
             <div class="label">Deskripsi Masalah</div>
+
             <div class="description">
-                {{ $ticket->description }}
+
+                @if ($hasStructuredDescription)
+
+                    @if ($otherProblem)
+                        <div class="description-item">
+                            <div class="description-item-label">
+                                Keterangan Masalah Lainnya
+                            </div>
+
+                            <div class="description-item-value">
+                                {{ $otherProblem }}
+                            </div>
+                        </div>
+                    @endif
+
+                    @if ($problemDescription)
+                        <div class="description-item">
+                            <div class="description-item-label">
+                                Detail Deskripsi Masalah
+                            </div>
+
+                            <div class="description-item-value">
+                                {{ $problemDescription }}
+                            </div>
+                        </div>
+                    @endif
+
+                @elseif ($descriptionText !== '')
+
+                    <div class="description-item">
+                        <div class="description-item-value">
+                            {{ $descriptionText }}
+                        </div>
+                    </div>
+
+                @else
+
+                    <div class="description-empty">
+                        Tidak ada deskripsi masalah yang diberikan.
+                    </div>
+
+                @endif
+
             </div>
         </div>
 
@@ -769,11 +1077,106 @@
             </div>
         </div>
 
+        {{-- LIVE CHAT USER DAN IT SUPPORT --}}
+        @if (in_array($ticket->status, ['in_progress', 'waiting', 'resolved']))
+            <div
+                class="chat-section"
+                id="ticket-chat"
+                data-chat-url="{{ route('it-support.tickets.chat.index', $ticket) }}"
+                data-send-url="{{ route('it-support.tickets.chat.store', $ticket) }}"
+                data-user-id="{{ auth()->id() }}"
+                data-can-send="{{ in_array($ticket->status, ['in_progress', 'waiting']) ? '1' : '0' }}"
+            >
+                <div class="chat-title">💬 Live Chat dengan User</div>
+
+                <div class="chat-subtitle">
+                    Gunakan chat ini untuk berkomunikasi dengan User terkait penanganan tiket.
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div class="chat-empty">Memuat percakapan...</div>
+                </div>
+
+                @if (in_array($ticket->status, ['in_progress', 'waiting']))
+                    <form class="chat-form" id="chat-form">
+                        @csrf
+
+                        <textarea
+                            class="chat-input"
+                            id="chat-input"
+                            maxlength="2000"
+                            rows="2"
+                            placeholder="Tulis pesan untuk User..."
+                            required
+                        ></textarea>
+
+                        <button type="submit" class="chat-send-btn" id="chat-send-btn">
+                            Kirim
+                        </button>
+                    </form>
+                @else
+                    <div class="chat-readonly">
+                        Tiket sudah selesai. Riwayat percakapan hanya dapat dibaca.
+                    </div>
+                @endif
+
+                <div class="chat-error" id="chat-error"></div>
+            </div>
+        @endif
+
         {{-- TINDAKAN TIKET --}}
         <div class="action-area">
             <div class="action-title">
                 ⚙️ Tindakan Tiket
             </div>
+
+            {{-- UBAH METODE PENANGANAN --}}
+            @if (
+                (int) $ticket->assigned_to === (int) auth()->id()
+                && in_array($ticket->status, ['assigned', 'in_progress', 'waiting'])
+            )
+                <div class="resolve-form" style="margin-bottom: 22px;">
+                    <div class="form-group">
+                        <label for="handling_method" class="form-label">
+                            🔄 Metode Penanganan Tiket
+                        </label>
+
+                        <form
+                            action="{{ route('it-support.tickets.handling-method', $ticket) }}"
+                            method="POST"
+                        >
+                            @csrf
+
+                            <select
+                                name="handling_method"
+                                id="handling_method"
+                                required
+                                style="width: 100%; padding: 12px; border: 1px solid #d9dce3; border-radius: 10px; background: #fff; color: #374151; font-size: 13px;"
+                            >
+                                <option value="in_person"
+                                    {{ $ticket->handling_method === 'in_person' ? 'selected' : '' }}>
+                                    Offline
+                                </option>
+
+                                <option value="remote"
+                                    {{ $ticket->handling_method === 'remote' ? 'selected' : '' }}>
+                                    Remote
+                                </option>
+                            </select>
+
+                            <small class="form-help">
+                                Anda dapat mengganti metode penanganan selama tiket belum selesai.
+                                Jika memilih Remote dan informasi akses belum tersedia,
+                                tiket akan menunggu informasi dari User.
+                            </small>
+
+                            <button type="submit" class="action-btn">
+                                💾 Simpan Perubahan Metode
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endif
 
             {{-- MULAI MENANGANI --}}
             @if (in_array($ticket->status, ['open', 'assigned']) && $ticket->priority !== null)
@@ -866,5 +1269,206 @@
 
     </div>
 </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const chat = document.getElementById('ticket-chat');
+
+    if (!chat) {
+        return;
+    }
+
+    const messagesContainer = document.getElementById('chat-messages');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const sendButton = document.getElementById('chat-send-btn');
+    const errorElement = document.getElementById('chat-error');
+
+    const chatUrl = chat.dataset.chatUrl;
+    const sendUrl = chat.dataset.sendUrl;
+    const currentUserId = Number(chat.dataset.userId);
+    const canSend = chat.dataset.canSend === '1';
+
+    let lastMessageId = 0;
+    let isLoading = false;
+
+    function showError(message) {
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+    }
+
+    function hideError() {
+        errorElement.textContent = '';
+        errorElement.style.display = 'none';
+    }
+
+    function renderMessages(messages) {
+        const wasAtBottom =
+            messagesContainer.scrollHeight -
+            messagesContainer.scrollTop -
+            messagesContainer.clientHeight < 80;
+
+        messagesContainer.replaceChildren();
+
+        if (!messages || messages.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'chat-empty';
+            empty.textContent = 'Belum ada pesan. Mulai percakapan dengan User.';
+            messagesContainer.appendChild(empty);
+            lastMessageId = 0;
+            return;
+        }
+
+        messages.forEach(function (message) {
+            const wrapper = document.createElement('div');
+
+            wrapper.className = 'chat-message';
+
+            if (Number(message.user_id) === currentUserId) {
+                wrapper.classList.add('mine');
+            }
+
+            const sender = document.createElement('div');
+            sender.className = 'chat-sender';
+            sender.textContent = message.sender_name;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'chat-bubble';
+            bubble.textContent = message.message;
+
+            const time = document.createElement('div');
+            time.className = 'chat-time';
+            time.textContent = message.created_at || '';
+
+            wrapper.appendChild(sender);
+            wrapper.appendChild(bubble);
+            wrapper.appendChild(time);
+
+            messagesContainer.appendChild(wrapper);
+
+            lastMessageId = Math.max(
+                lastMessageId,
+                Number(message.id)
+            );
+        });
+
+        if (wasAtBottom) {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+    }
+
+    async function loadMessages() {
+        if (isLoading) {
+            return;
+        }
+
+        isLoading = true;
+
+        try {
+            const response = await fetch(chatUrl, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Gagal mengambil riwayat chat.');
+            }
+
+            const data = await response.json();
+
+            renderMessages(data.messages);
+
+            hideError();
+
+        } catch (error) {
+            showError(error.message);
+        } finally {
+            isLoading = false;
+        }
+    }
+
+    if (chatForm && canSend) {
+        chatForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const message = chatInput.value.trim();
+
+            if (!message) {
+                return;
+            }
+
+            sendButton.disabled = true;
+            sendButton.textContent = 'Mengirim...';
+
+            hideError();
+
+            try {
+                const response = await fetch(sendUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector(
+                            'meta[name="csrf-token"]'
+                        )?.content || chatForm.querySelector(
+                            'input[name="_token"]'
+                        ).value,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({
+                        message: message
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || 'Pesan gagal dikirim.'
+                    );
+                }
+
+                chatInput.value = '';
+
+                await loadMessages();
+
+                messagesContainer.scrollTop =
+                    messagesContainer.scrollHeight;
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                sendButton.disabled = false;
+                sendButton.textContent = 'Kirim';
+                chatInput.focus();
+            }
+        });
+    }
+
+    loadMessages();
+
+    // Periksa pesan baru setiap 3 detik.
+    setInterval(loadMessages, 3000);
+});
+
+    // Toggle Remote Password
+    function toggleRemotePassword() {
+        const passwordField = document.getElementById('remotePasswordField');
+        const toggleButton = document.getElementById('toggleRemotePasswordButton');
+
+        if (!passwordField || !toggleButton) return;
+
+        if (passwordField.type === 'password') {
+            passwordField.type = 'text';
+            toggleButton.textContent = 'Sembunyikan';
+        } else {
+            passwordField.type = 'password';
+            toggleButton.textContent = 'Lihat';
+        }
+    }
+</script>
 
 @endsection

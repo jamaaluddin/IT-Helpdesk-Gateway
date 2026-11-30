@@ -7,6 +7,7 @@ use App\Models\Office;
 use App\Models\Department;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ticket extends Model
 {
@@ -63,6 +64,21 @@ class Ticket extends Model
     public function asset(): BelongsTo
     {
         return $this->belongsTo(Asset::class, 'asset_id');
+    }
+
+    public function handlingHistories(): HasMany
+    {
+        return $this->hasMany(
+            TicketHandlingHistory::class,
+            'ticket_id'
+        )->latest();
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'remote_password' => 'encrypted',
+        ];
     }
 
 }

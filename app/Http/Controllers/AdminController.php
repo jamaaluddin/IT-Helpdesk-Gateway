@@ -693,4 +693,74 @@ class AdminController extends Controller
     }
 
 
+    public function storeUser(Request $request)
+    {
+        // Validasi data akun
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'role' => 'required|in:User,IT Support',
+            'office_id' => 'required|exists:offices,id',
+            'department_id' => 'nullable|required_if:role,User|exists:departments,id',
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'name.required' => 'Nama wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah digunakan.',
+            'role.required' => 'Role wajib dipilih.',
+            'role.in' => 'Role yang dipilih tidak valid.',
+            'office_id.required' => 'Kantor atau cabang wajib dipilih.',
+            'office_id.exists' => 'Kantor atau cabang tidak valid.',
+            'department_id.required_if' => 'Departemen wajib dipilih untuk akun User.',
+            'department_id.exists' => 'Departemen tidak valid.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        // Cari role berdasarkan nama
+        $roleId = DB::table('roles')
+            ->where('name', $validated['role'])
+            ->value('id');
+
+        if (!$roleId) {
+            return back()
+                ->withInput()
+                ->withErrors(['role' => 'Role belum tersedia di database.']);
+        }
+
+        // Departemen IT otomatis untuk akun IT Support
+        if ($validated['role'] === 'IT Support') {
+            $departmentId = DB::table('departments')
+                ->where('code', 'IT')
+                ->value('id');
+
+            if (!$departmentId) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['role' => 'Departemen IT belum tersedia di database.']);
+            }
+        } else {
+            $departmentId = $validated['department_id'];
+        }
+
+        // Buat akun baru
+        User::create([
+            'role_id' => $roleId,
+            'office_id' => $validated['office_id'],
+            'department_id' => $departmentId,
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+            'status' => 'active',
+        ]);
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('success', 'Akun ' . $validated['role'] . ' berhasil dibuat dan sudah aktif.');
+    }
+
+
+
 }

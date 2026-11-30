@@ -1,641 +1,442 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@extends('layouts.user')
 
-    <title>Buat Tiket - IT Helpdesk Gateway</title>
+@section('title', 'Buat Tiket - IT Helpdesk Gateway')
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+@section('styles')
+<style>
+    /* =========================
+       CREATE TICKET CONTAINER
+    ========================= */
+
+    .create-ticket-container {
+        max-width: 950px;
+        margin: 0 auto;
+    }
+
+    /* =========================
+       BACK BUTTON
+    ========================= */
+
+    .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 20px;
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: bold;
+        transition: 0.2s ease;
+    }
+
+    .back:hover {
+        color: #1d4ed8;
+        transform: translateX(-3px);
+    }
+
+    /* =========================
+       MAIN CARD
+    ========================= */
+
+    .card {
+        background: rgba(255, 255, 255, 0.98);
+        padding: 35px;
+        border-radius: 18px;
+        box-shadow:
+            0 2px 5px rgba(0, 0, 0, 0.03),
+            0 8px 18px rgba(0, 0, 0, 0.05),
+            0 20px 45px rgba(37, 99, 235, 0.10),
+            0 30px 70px rgba(15, 23, 42, 0.06);
+        border: 1px solid rgba(229, 231, 235, 0.9);
+    }
+
+    .card-header {
+        padding-bottom: 25px;
+        margin-bottom: 28px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .card-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .title-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #eff6ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
+        flex-shrink: 0;
+    }
+
+    .card h2 {
+        font-size: 23px;
+        color: #111827;
+        font-weight: 700;
+    }
+
+    .card-description {
+        color: #6b7280;
+        font-size: 14px;
+        margin-top: 10px;
+        line-height: 1.6;
+    }
+
+    /* =========================
+       ERROR
+    ========================= */
+
+    .error {
+        background: #fef2f2;
+        color: #991b1b;
+        padding: 15px 17px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        font-size: 14px;
+        border: 1px solid #fecaca;
+        box-shadow: 0 5px 15px rgba(220, 38, 38, 0.07);
+    }
+
+    .error strong {
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    /* =========================
+       FORM
+    ========================= */
+
+    .form-group {
+        margin-bottom: 23px;
+    }
+
+    .card label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 9px;
+    }
+
+    .required {
+        color: #dc2626;
+    }
+
+    .card input,
+    .card select,
+    .card textarea {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 9px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        color: #1f2937;
+        background: #ffffff;
+        outline: none;
+        box-shadow:
+            0 2px 5px rgba(0, 0, 0, 0.02),
+            inset 0 1px 2px rgba(0, 0, 0, 0.02);
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease,
+            transform 0.2s ease;
+    }
+
+    .card input::placeholder,
+    .card textarea::placeholder {
+        color: #9ca3af;
+    }
+
+    .card input:hover,
+    .card select:hover,
+    .card textarea:hover {
+        border-color: #93c5fd;
+    }
+
+    .card input:focus,
+    .card select:focus,
+    .card textarea:focus {
+        border-color: #2563eb;
+        box-shadow:
+            0 0 0 3px rgba(37, 99, 235, 0.10),
+            0 5px 15px rgba(37, 99, 235, 0.06);
+    }
+
+    .card textarea {
+        min-height: 55px;
+        height: 55px;
+        max-height: 300px;
+        resize: none;
+        overflow-y: hidden;
+        line-height: 1.6;
+    }
+
+    /* =========================
+       ASSET SELECTOR
+    ========================= */
+
+    .asset-selector {
+        position: relative;
+    }
+
+    .asset-search {
+        cursor: text;
+    }
+
+    .asset-dropdown {
+        display: none;
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 9px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+        z-index: 100;
+        overflow: hidden;
+    }
+
+    .asset-dropdown.show {
+        display: block;
+    }
+
+    .asset-options {
+        max-height: 190px;
+        overflow-y: auto;
+    }
+
+    .asset-option {
+        padding: 12px 14px;
+        cursor: pointer;
+        border-bottom: 1px solid #f3f4f6;
+        transition: background 0.2s ease;
+    }
+
+    .asset-option:hover {
+        background: #eff6ff;
+    }
+
+    .asset-option:last-child {
+        border-bottom: none;
+    }
+
+    .asset-option strong {
+        display: block;
+        font-size: 13px;
+        color: #1f2937;
+    }
+
+    .asset-option span {
+        display: block;
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 4px;
+    }
+
+    .asset-empty {
+        padding: 14px;
+        text-align: center;
+        font-size: 13px;
+        color: #6b7280;
+    }
+
+    .asset-clear {
+        display: none;
+        margin-top: 7px;
+        padding: 0;
+        border: none;
+        background: none;
+        color: #dc2626;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    /* =========================
+       OTHER PROBLEM
+    ========================= */
+
+    .other-problem {
+        display: none;
+        margin-top: -5px;
+        padding: 18px;
+        background: #f8fbff;
+        border: 1px solid #dbeafe;
+        border-radius: 11px;
+        box-shadow: 0 5px 15px rgba(37, 99, 235, 0.05);
+    }
+
+    .other-problem textarea {
+        background: white;
+    }
+
+    /* =========================
+       HANDLING METHOD
+    ========================= */
+
+    .handling-method-group {
+        display: none;
+    }
+
+    /* =========================
+       REMOTE ACCESS
+    ========================= */
+
+    .remote-access {
+        display: none;
+        margin-top: -5px;
+        padding: 18px;
+        background: #f8fbff;
+        border: 1px solid #dbeafe;
+        border-radius: 11px;
+        box-shadow: 0 5px 15px rgba(37, 99, 235, 0.05);
+    }
+
+    .remote-access .form-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .remote-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1e40af;
+        margin-bottom: 15px;
+    }
+
+    /* =========================
+       FILE UPLOAD
+    ========================= */
+
+    .file-box {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        padding: 16px;
+        border-radius: 10px;
+        transition: 0.2s ease;
+    }
+
+    .file-box:hover {
+        border-color: #93c5fd;
+        background: #f8fbff;
+    }
+
+    .file-box input {
+        background: white;
+        box-shadow: none;
+    }
+
+    .help-text {
+        color: #6b7280;
+        font-size: 12px;
+        margin-top: 7px;
+        line-height: 1.5;
+    }
+
+    /* =========================
+       BUTTON
+    ========================= */
+
+    .button-area {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+        border: none;
+        padding: 12px 21px;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease,
+            background 0.2s ease;
+    }
+
+    .btn-cancel {
+        background: #f3f4f6;
+        color: #374151;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-cancel:hover {
+        background: #e5e7eb;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-submit {
+        background: #2563eb;
+        color: white;
+        box-shadow:
+            0 6px 15px rgba(37, 99, 235, 0.25),
+            0 12px 25px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn-submit:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
+        box-shadow:
+            0 9px 20px rgba(37, 99, 235, 0.30),
+            0 15px 30px rgba(37, 99, 235, 0.15);
+    }
+
+    .btn-submit:active,
+    .btn-cancel:active {
+        transform: translateY(0);
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (max-width: 700px) {
+        .create-ticket-container {
+            margin: 0 auto;
         }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #f4f7fb 0%, #eef4ff 100%);
-            color: #1f2937;
-            min-height: 100vh;
-        }
-
-        /* =========================
-           HEADER
-        ========================= */
-
-        .header {
-            background: rgba(255, 255, 255, 0.97);
-            padding: 18px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow:
-                0 4px 10px rgba(0, 0, 0, 0.04),
-                0 10px 30px rgba(37, 99, 235, 0.08);
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .brand img {
-            width: 120px;
-            height: auto;
-            display: block;
-        }
-
-        .brand-text h1 {
-            font-size: 22px;
-            color: #1f2937;
-            font-weight: 700;
-        }
-
-        .brand-text p {
-            margin-top: 5px;
-            font-size: 13px;
-            color: #6b7280;
-        }
-
-        .user-info {
-            text-align: right;
-            font-size: 14px;
-            color: #1f2937;
-            font-weight: 600;
-        }
-
-        .role {
-            color: #6b7280;
-            font-size: 12px;
-            margin-top: 4px;
-            font-weight: normal;
-        }
-
-        .logout-btn {
-            margin-top: 8px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 7px 14px;
-            border-radius: 7px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: bold;
-            transition: 0.2s ease;
-        }
-
-        .logout-btn:hover {
-            background: #1d4ed8;
-            transform: translateY(-1px);
-        }
-
-        /* =========================
-           CONTAINER
-        ========================= */
-
-        .container {
-            max-width: 950px;
-            margin: 35px auto;
-            padding: 0 20px 50px;
-        }
-
-        /* =========================
-           BACK BUTTON
-        ========================= */
-
-        .back {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 20px;
-            color: #2563eb;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-            transition: 0.2s ease;
-        }
-
-        .back:hover {
-            color: #1d4ed8;
-            transform: translateX(-3px);
-        }
-
-        /* =========================
-           MAIN CARD
-        ========================= */
 
         .card {
-            background: rgba(255, 255, 255, 0.98);
-            padding: 35px;
-            border-radius: 18px;
-
-            box-shadow:
-                0 2px 5px rgba(0, 0, 0, 0.03),
-                0 8px 18px rgba(0, 0, 0, 0.05),
-                0 20px 45px rgba(37, 99, 235, 0.10),
-                0 30px 70px rgba(15, 23, 42, 0.06);
-
-            border: 1px solid rgba(229, 231, 235, 0.9);
-        }
-
-        .card-header {
-            padding-bottom: 25px;
-            margin-bottom: 28px;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        .card-title {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .title-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: #eff6ff;
-            color: #2563eb;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 21px;
-            box-shadow:
-                0 4px 10px rgba(37, 99, 235, 0.12);
+            padding: 22px;
+            border-radius: 14px;
         }
 
         .card h2 {
-            font-size: 23px;
-            color: #111827;
-            font-weight: 700;
+            font-size: 20px;
         }
-
-        .card-description {
-            color: #6b7280;
-            font-size: 14px;
-            margin-top: 10px;
-            line-height: 1.6;
-        }
-
-        /* =========================
-           ERROR
-        ========================= */
-
-        .error {
-            background: #fef2f2;
-            color: #991b1b;
-            padding: 15px 17px;
-            border-radius: 10px;
-            margin-bottom: 25px;
-            font-size: 14px;
-            border: 1px solid #fecaca;
-
-            box-shadow:
-                0 5px 15px rgba(220, 38, 38, 0.07);
-        }
-
-        .error strong {
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        /* =========================
-           FORM
-        ========================= */
-
-        .form-group {
-            margin-bottom: 23px;
-        }
-
-        label {
-            display: block;
-            font-size: 13px;
-            font-weight: 700;
-            color: #374151;
-            margin-bottom: 9px;
-        }
-
-        .required {
-            color: #dc2626;
-        }
-
-        input,
-        select,
-        textarea {
-            width: 100%;
-            padding: 13px 14px;
-            border: 1px solid #d1d5db;
-            border-radius: 9px;
-            font-family: Arial, sans-serif;
-            font-size: 14px;
-            color: #1f2937;
-            background: #ffffff;
-            outline: none;
-
-            box-shadow:
-                0 2px 5px rgba(0, 0, 0, 0.02),
-                inset 0 1px 2px rgba(0, 0, 0, 0.02);
-
-            transition:
-                border-color 0.2s ease,
-                box-shadow 0.2s ease,
-                transform 0.2s ease;
-        }
-
-        input::placeholder,
-        textarea::placeholder {
-            color: #9ca3af;
-        }
-
-        input:hover,
-        select:hover,
-        textarea:hover {
-            border-color: #93c5fd;
-        }
-
-        input:focus,
-        select:focus,
-        textarea:focus {
-            border-color: #2563eb;
-
-            box-shadow:
-                0 0 0 3px rgba(37, 99, 235, 0.10),
-                0 5px 15px rgba(37, 99, 235, 0.06);
-        }
-
-        textarea {
-            min-height: 55px;
-            height: 55px;
-            max-height: 300px;
-            resize: none;
-            overflow-y: hidden;
-            line-height: 1.6;
-        }
-
-        /* =========================
-           ASSET SELECTOR
-        ========================= */
-
-        .asset-selector {
-            position: relative;
-        }
-
-        .asset-search {
-            cursor: text;
-        }
-
-        .asset-dropdown {
-            display: none;
-            position: absolute;
-            top: calc(100% + 5px);
-            left: 0;
-            right: 0;
-            background: #ffffff;
-            border: 1px solid #d1d5db;
-            border-radius: 9px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
-            z-index: 100;
-            overflow: hidden;
-        }
-
-        .asset-dropdown.show {
-            display: block;
-        }
-
-        .asset-options {
-            max-height: 190px;
-            overflow-y: auto;
-        }
-
-        .asset-option {
-            padding: 12px 14px;
-            cursor: pointer;
-            border-bottom: 1px solid #f3f4f6;
-            transition: background 0.2s ease;
-        }
-
-        .asset-option:hover {
-            background: #eff6ff;
-        }
-
-        .asset-option:last-child {
-            border-bottom: none;
-        }
-
-        .asset-option strong {
-            display: block;
-            font-size: 13px;
-            color: #1f2937;
-        }
-
-        .asset-option span {
-            display: block;
-            font-size: 12px;
-            color: #6b7280;
-            margin-top: 4px;
-        }
-
-        .asset-empty {
-            padding: 14px;
-            text-align: center;
-            font-size: 13px;
-            color: #6b7280;
-        }
-
-        .asset-clear {
-            display: none;
-            margin-top: 7px;
-            padding: 0;
-            border: none;
-            background: none;
-            color: #dc2626;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        /* =========================
-           OTHER PROBLEM
-        ========================= */
-
-        .other-problem {
-            display: none;
-            margin-top: -5px;
-            padding: 18px;
-            background: #f8fbff;
-            border: 1px solid #dbeafe;
-            border-radius: 11px;
-
-            box-shadow:
-                0 5px 15px rgba(37, 99, 235, 0.05);
-        }
-
-        .other-problem textarea {
-            background: white;
-        }
-
-        /* =========================
-           HANDLING METHOD
-        ========================= */
-
-        .handling-method-group {
-            display: none;
-        }
-
-        /* =========================
-           REMOTE ACCESS
-        ========================= */
-
-        .remote-access {
-            display: none;
-            margin-top: -5px;
-            padding: 18px;
-            background: #f8fbff;
-            border: 1px solid #dbeafe;
-            border-radius: 11px;
-
-            box-shadow:
-                0 5px 15px rgba(37, 99, 235, 0.05);
-        }
-
-        .remote-access .form-group:last-child {
-            margin-bottom: 0;
-        }
-
-        .remote-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: #1e40af;
-            margin-bottom: 15px;
-        }
-
-        /* =========================
-           FILE UPLOAD
-        ========================= */
-
-        .file-box {
-            background: #f8fafc;
-            border: 1px dashed #cbd5e1;
-            padding: 16px;
-            border-radius: 10px;
-
-            transition: 0.2s ease;
-        }
-
-        .file-box:hover {
-            border-color: #93c5fd;
-            background: #f8fbff;
-        }
-
-        .file-box input {
-            background: white;
-            box-shadow: none;
-        }
-
-        .help-text {
-            color: #6b7280;
-            font-size: 12px;
-            margin-top: 7px;
-            line-height: 1.5;
-        }
-
-        /* =========================
-           PRIORITY
-        ========================= */
-
-        .priority-info {
-            margin-top: 8px;
-            font-size: 12px;
-            color: #6b7280;
-            line-height: 1.5;
-        }
-
-        /* =========================
-           BUTTON
-        ========================= */
 
         .button-area {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-            margin-top: 30px;
-            padding-top: 25px;
-            border-top: 1px solid #e5e7eb;
+            flex-direction: column-reverse;
         }
 
         .btn {
-            border: none;
-            padding: 12px 21px;
-            border-radius: 9px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
-
-            transition:
-                transform 0.2s ease,
-                box-shadow 0.2s ease,
-                background 0.2s ease;
+            width: 100%;
+            text-align: center;
         }
+    }
+</style>
+@endsection
 
-        .btn-cancel {
-            background: #f3f4f6;
-            color: #374151;
+@section('content')
 
-            box-shadow:
-                0 4px 10px rgba(0, 0, 0, 0.05);
-        }
+<div class="create-ticket-container">
 
-        .btn-cancel:hover {
-            background: #e5e7eb;
-            transform: translateY(-2px);
-
-            box-shadow:
-                0 7px 15px rgba(0, 0, 0, 0.08);
-        }
-
-        .btn-submit {
-            background: #2563eb;
-            color: white;
-
-            box-shadow:
-                0 6px 15px rgba(37, 99, 235, 0.25),
-                0 12px 25px rgba(37, 99, 235, 0.12);
-        }
-
-        .btn-submit:hover {
-            background: #1d4ed8;
-            transform: translateY(-2px);
-
-            box-shadow:
-                0 9px 20px rgba(37, 99, 235, 0.30),
-                0 15px 30px rgba(37, 99, 235, 0.15);
-        }
-
-        .btn-submit:active,
-        .btn-cancel:active {
-            transform: translateY(0);
-        }
-
-        /* =========================
-           RESPONSIVE
-        ========================= */
-
-        @media (max-width: 700px) {
-
-            .header {
-                padding: 16px 20px;
-            }
-
-            .brand img {
-                width: 95px;
-            }
-
-            .brand-text h1 {
-                font-size: 17px;
-            }
-
-            .brand-text p {
-                font-size: 11px;
-            }
-
-            .user-info {
-                display: none;
-            }
-
-            .container {
-                margin: 25px auto;
-                padding: 0 15px 35px;
-            }
-
-            .card {
-                padding: 22px;
-                border-radius: 14px;
-            }
-
-            .card h2 {
-                font-size: 20px;
-            }
-
-            .button-area {
-                flex-direction: column-reverse;
-            }
-
-            .btn {
-                width: 100%;
-                text-align: center;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<header class="header">
-
-    <div class="brand">
-
-        <img
-            src="{{ asset('images/gateway-logo.webp') }}"
-            alt="Gateway Logo"
-        >
-
-        <div class="brand-text">
-
-            <h1>
-                IT Helpdesk Gateway
-            </h1>
-
-            <p>
-                Buat Tiket Helpdesk
-            </p>
-
-        </div>
-
-    </div>
-
-
-    <div class="user-info">
-
-        <div>
-            {{ auth()->user()->name }}
-        </div>
-
-        <div class="role">
-            User
-        </div>
-
-        <form
-            action="{{ route('logout') }}"
-            method="POST"
-        >
-            @csrf
-
-            <button
-                type="submit"
-                class="logout-btn"
-            >
-                Logout
-            </button>
-
-        </form>
-
-    </div>
-
-</header>
-
-
-<main class="container">
-
-    <a
-        href="{{ route('user.dashboard') }}"
-        class="back"
-    >
+    <a href="{{ route('user.dashboard') }}" class="back">
         ← Kembali ke Dashboard
     </a>
-
 
     <div class="card">
 
@@ -648,9 +449,7 @@
                 </div>
 
                 <div>
-                    <h2>
-                        Laporkan Masalah IT
-                    </h2>
+                    <h2>Laporkan Masalah IT</h2>
                 </div>
 
             </div>
@@ -661,7 +460,6 @@
             </p>
 
         </div>
-
 
         @if ($errors->any())
 
@@ -675,9 +473,7 @@
 
                     @foreach ($errors->all() as $error)
 
-                        <li>
-                            {{ $error }}
-                        </li>
+                        <li>{{ $error }}</li>
 
                     @endforeach
 
@@ -687,7 +483,6 @@
 
         @endif
 
-
         <form
             action="{{ route('tickets.store') }}"
             method="POST"
@@ -695,7 +490,6 @@
         >
 
             @csrf
-
 
             <!-- JUDUL MASALAH -->
 
@@ -715,7 +509,6 @@
                 >
 
             </div>
-
 
             <!-- KATEGORI -->
 
@@ -755,7 +548,6 @@
                 </div>
 
             </div>
-
 
             <!-- PILIH KOMPUTER -->
 
@@ -842,7 +634,6 @@
 
             </div>
 
-
             <!-- MASALAH LAINNYA -->
 
             <div
@@ -867,7 +658,6 @@
 
             </div>
 
-
             <!-- DESKRIPSI -->
 
             <div class="form-group">
@@ -879,7 +669,7 @@
 
                 <textarea
                     name="description"
-                    placeholder="Jelaskan masalah secara detail, misalnya kapan terjadi, perangkat yang digunakan, pesan error, dan sebagainya."
+                    placeholder="Jelaskan masalah anda secara detail."
                     required
                 >{{ old('description') }}</textarea>
 
@@ -889,7 +679,6 @@
                 </div>
 
             </div>
-
 
             <!-- METODE PENANGANAN -->
 
@@ -934,7 +723,6 @@
 
             </div>
 
-
             <!-- INFORMASI REMOTE -->
 
             <div
@@ -945,7 +733,6 @@
                 <div class="remote-title">
                     💻 Informasi Remote
                 </div>
-
 
                 <!-- APLIKASI REMOTE -->
 
@@ -990,7 +777,6 @@
 
                 </div>
 
-
                 <!-- REMOTE ADDRESS -->
 
                 <div class="form-group">
@@ -1013,7 +799,6 @@
                     </div>
 
                 </div>
-
 
                 <!-- REMOTE PASSWORD -->
 
@@ -1040,7 +825,6 @@
 
             </div>
 
-
             <!-- FOTO -->
 
             <div class="form-group">
@@ -1064,7 +848,6 @@
                 </div>
 
             </div>
-
 
             <!-- BUTTON -->
 
@@ -1090,11 +873,9 @@
 
     </div>
 
-</main>
-
+</div>
 
 <script>
-
     /* =========================
        ELEMENT
     ========================= */
@@ -1106,7 +887,7 @@
         document.getElementById('otherProblem');
 
     const otherProblemInput =
-    otherProblem.querySelector('textarea');
+        otherProblem.querySelector('textarea');
 
     const handlingMethodGroup =
         document.getElementById('handlingMethodGroup');
@@ -1140,7 +921,6 @@
 
         let isOtherCategory = false;
 
-
         if (
             selectedOption &&
             selectedOption.dataset.name
@@ -1153,10 +933,7 @@
 
         }
 
-
-        /* =========================
-           MASALAH LAINNYA
-        ========================= */
+        /* MASALAH LAINNYA */
 
         if (isOtherCategory) {
 
@@ -1170,23 +947,17 @@
 
         }
 
-
-        /* =========================
-           METODE PENANGANAN
-        ========================= */
+        /* METODE PENANGANAN */
 
         if (isOtherCategory) {
 
             handlingMethodGroup.style.display = 'block';
-
             handlingMethod.required = true;
 
         } else {
 
             handlingMethodGroup.style.display = 'none';
-
             handlingMethod.required = false;
-
             handlingMethod.value = '';
 
             hideRemoteAccess();
@@ -1202,9 +973,7 @@
 
     function checkHandlingMethod() {
 
-        if (
-            handlingMethod.value === 'remote'
-        ) {
+        if (handlingMethod.value === 'remote') {
 
             remoteAccess.style.display = 'block';
 
@@ -1237,14 +1006,13 @@
 
 
     /* =========================
-       EVENT
+       EVENT KATEGORI DAN REMOTE
     ========================= */
 
     categorySelect.addEventListener(
         'change',
         checkCategory
     );
-
 
     handlingMethod.addEventListener(
         'change',
@@ -1257,7 +1025,6 @@
     ========================= */
 
     checkCategory();
-
     checkHandlingMethod();
 
 
@@ -1265,15 +1032,25 @@
        ASSET SEARCH DROPDOWN
     ========================= */
 
-    const assetSearch = document.getElementById('assetSearch');
-    const assetId = document.getElementById('assetId');
-    const assetDropdown = document.getElementById('assetDropdown');
-    const assetNoResult = document.getElementById('assetNoResult');
-    const assetClear = document.getElementById('assetClear');
+    const assetSearch =
+        document.getElementById('assetSearch');
+
+    const assetId =
+        document.getElementById('assetId');
+
+    const assetDropdown =
+        document.getElementById('assetDropdown');
+
+    const assetNoResult =
+        document.getElementById('assetNoResult');
+
+    const assetClear =
+        document.getElementById('assetClear');
 
     const assetItems = Array.from(
         document.querySelectorAll('.asset-option')
     );
+
 
     function filterAssets() {
 
@@ -1303,27 +1080,41 @@
 
         assetNoResult.style.display =
             found === 0 ? 'block' : 'none';
+
     }
 
+
     function showAssetDropdown() {
+
         assetDropdown.classList.add('show');
         filterAssets();
+
     }
+
 
     function selectAsset(item) {
 
         assetId.value = item.dataset.id;
 
-        const code = item.querySelector('strong').textContent.trim();
-        const name = item.querySelector('span').textContent.trim();
+        const code =
+            item.querySelector('strong').textContent.trim();
+
+        const name =
+            item.querySelector('span').textContent.trim();
 
         assetSearch.value = code + ' - ' + name;
 
         assetDropdown.classList.remove('show');
         assetClear.style.display = 'inline-block';
+
     }
 
-    assetSearch.addEventListener('focus', showAssetDropdown);
+
+    assetSearch.addEventListener(
+        'focus',
+        showAssetDropdown
+    );
+
 
     assetSearch.addEventListener('input', function () {
 
@@ -1335,6 +1126,7 @@
 
     });
 
+
     assetItems.forEach((item) => {
 
         item.addEventListener('click', function () {
@@ -1342,6 +1134,7 @@
         });
 
     });
+
 
     assetClear.addEventListener('click', function () {
 
@@ -1353,6 +1146,7 @@
         showAssetDropdown();
 
     });
+
 
     document.addEventListener('click', function (event) {
 
@@ -1374,10 +1168,14 @@
         );
 
         if (selectedItem) {
+
             selectAsset(selectedItem);
+
         } else {
+
             assetId.value = '';
             assetSearch.value = '';
+
         }
 
     }
@@ -1393,22 +1191,25 @@
 
             textarea.style.height = '55px';
 
-            const newHeight = Math.min(textarea.scrollHeight, 300);
+            const newHeight = Math.min(
+                textarea.scrollHeight,
+                300
+            );
 
             textarea.style.height = newHeight + 'px';
 
             textarea.style.overflowY =
                 textarea.scrollHeight > 300 ? 'auto' : 'hidden';
+
         }
 
         textarea.addEventListener('input', autoResize);
 
-        // Menyesuaikan teks lama setelah validasi gagal
+        // Menyesuaikan teks lama setelah validasi gagal.
         autoResize();
 
     });
 
 </script>
 
-</body>
-</html>
+@endsection

@@ -1,395 +1,244 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@extends('layouts.user')
 
-    <title>Tiket Saya - IT Helpdesk Gateway</title>
+@section('title', 'Detail Pengerjaan - IT Helpdesk Gateway')
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+@section('styles')
+<style>
+    .top-area {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f3f7fb;
-            color: #1f2937;
-        }
+    .back {
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: bold;
+        transition: .2s ease;
+    }
 
-        .header {
-            background: white;
-            padding: 18px 35px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+    .back:hover {
+        transform: translateX(-3px);
+    }
 
-            box-shadow:
-                0 3px 8px rgba(0, 0, 0, 0.04),
-                0 8px 20px rgba(0, 0, 0, 0.06),
-                0 18px 35px rgba(37, 99, 235, 0.06);
-        }
+    .btn-create {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #2563eb;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: bold;
+        box-shadow: 0 4px 9px rgba(37, 99, 235, .20),
+                    0 9px 18px rgba(37, 99, 235, .10);
+        transition: .2s ease;
+    }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
+    .btn-create:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 14px rgba(37, 99, 235, .25),
+                    0 13px 25px rgba(37, 99, 235, .14);
+    }
 
-        .brand img {
-            width: 120px;
-            height: auto;
-            display: block;
-        }
+    .detail-btn {
+        display: inline-block;
+        background: #dbeafe;
+        color: #2563eb;
+        padding: 7px 12px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: bold;
+        box-shadow: 0 2px 5px rgba(37, 99, 235, .08),
+                    0 5px 10px rgba(37, 99, 235, .05);
+        transition: .2s ease;
+    }
 
-        .brand h1 {
-            font-size: 23px;
-            color: #1f2937;
-        }
+    .detail-btn:hover {
+        background: #bfdbfe;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(37, 99, 235, .12),
+                    0 8px 15px rgba(37, 99, 235, .08);
+    }
 
-        .brand p {
-            margin-top: 5px;
-            font-size: 13px;
-            color: #6b7280;
-        }
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 7px rgba(0, 0, 0, .03),
+                    0 8px 18px rgba(0, 0, 0, .05),
+                    0 16px 35px rgba(0, 0, 0, .06),
+                    0 25px 55px rgba(37, 99, 235, .07);
+        border: 1px solid rgba(229, 231, 235, .8);
+    }
 
-        .user-info {
-            text-align: right;
-            font-size: 14px;
-        }
+    .card h2 {
+        font-size: 22px;
+        margin-bottom: 6px;
+    }
 
-        .role {
-            color: #6b7280;
-            font-size: 12px;
-            margin-top: 4px;
-        }
+    .description {
+        color: #6b7280;
+        font-size: 14px;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
 
-        .logout-btn {
-            margin-top: 8px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 7px 14px;
-            border-radius: 7px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: bold;
-            transition: 0.2s ease;
+    .success {
+        background: #dcfce7;
+        color: #166534;
+        padding: 12px 15px;
+        border-radius: 7px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        box-shadow: 0 3px 7px rgba(22, 101, 52, .06),
+                    0 7px 15px rgba(22, 101, 52, .04);
+    }
 
-            box-shadow:
-                0 3px 7px rgba(37, 99, 235, 0.18),
-                0 7px 14px rgba(37, 99, 235, 0.10);
-        }
+    .table-wrapper {
+        overflow-x: auto;
+        border-radius: 9px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, .03),
+                    0 7px 15px rgba(0, 0, 0, .04),
+                    0 14px 28px rgba(0, 0, 0, .035);
+    }
 
-        .logout-btn:hover {
-            background: #1d4ed8;
-            transform: translateY(-2px);
-        }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
 
-        .container {
-            max-width: 1250px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
+    th {
+        background: #f8fafc;
+        color: #374151;
+        font-size: 12px;
+        text-align: left;
+        padding: 15px 13px;
+        border-bottom: 1px solid #e5e7eb;
+        white-space: nowrap;
+    }
 
+    td {
+        padding: 14px 13px;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: 13px;
+        transition: background .2s ease, box-shadow .2s ease;
+    }
+
+    tr:hover td {
+        background: #f9fafb;
+        box-shadow: inset 0 2px 0 rgba(37, 99, 235, .025),
+                    inset 0 -2px 0 rgba(37, 99, 235, .025);
+    }
+
+    .ticket-number {
+        color: #2563eb;
+        font-weight: bold;
+        text-shadow: 0 1px 2px rgba(37, 99, 235, .08);
+        white-space: nowrap;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+        white-space: nowrap;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, .05),
+                    0 4px 8px rgba(0, 0, 0, .025);
+    }
+
+    .priority-low {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .priority-medium {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .priority-high {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .priority-critical {
+        background: #7f1d1d;
+        color: white;
+        box-shadow: 0 3px 7px rgba(127, 29, 29, .18),
+                    0 6px 12px rgba(127, 29, 29, .10);
+    }
+
+    .status-open {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-in_progress {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-reopen {
+        background: #ffedd5;
+        color: #c2410c;
+    }
+
+    .status-waiting {
+        background: #f3e8ff;
+        color: #7e22ce;
+    }
+
+    .status-resolved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-closed {
+        background: #e5e7eb;
+        color: #374151;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6b7280;
+        box-shadow: inset 0 0 20px rgba(0, 0, 0, .015);
+    }
+
+    .empty p {
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 700px) {
         .top-area {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .back {
-            color: #2563eb;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-
-            transition: 0.2s ease;
-        }
-
-        .back:hover {
-            transform: translateX(-3px);
-        }
-
-        .btn-create {
-            background: #2563eb;
-            color: white;
-            padding: 10px 16px;
-            border-radius: 7px;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-
-            box-shadow:
-                0 4px 9px rgba(37, 99, 235, 0.20),
-                0 9px 18px rgba(37, 99, 235, 0.10);
-
-            transition:
-                0.2s ease,
-                box-shadow 0.2s ease;
-        }
-
-        .btn-create:hover {
-            background: #1d4ed8;
-            transform: translateY(-2px);
-
-            box-shadow:
-                0 7px 14px rgba(37, 99, 235, 0.25),
-                0 13px 25px rgba(37, 99, 235, 0.14);
-        }
-
-        .detail-btn {
-            display: inline-block;
-            background: #dbeafe;
-            color: #2563eb;
-            padding: 7px 12px;
-            border-radius: 7px;
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: bold;
-
-            box-shadow:
-                0 2px 5px rgba(37, 99, 235, 0.08),
-                0 5px 10px rgba(37, 99, 235, 0.05);
-
-            transition:
-                0.2s ease,
-                box-shadow 0.2s ease;
-        }
-
-        .detail-btn:hover {
-            background: #bfdbfe;
-
-            transform: translateY(-1px);
-
-            box-shadow:
-                0 4px 8px rgba(37, 99, 235, 0.12),
-                0 8px 15px rgba(37, 99, 235, 0.08);
+            flex-direction: column;
+            align-items: flex-start;
         }
 
         .card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-
-            box-shadow:
-                0 3px 7px rgba(0, 0, 0, 0.03),
-                0 8px 18px rgba(0, 0, 0, 0.05),
-                0 16px 35px rgba(0, 0, 0, 0.06),
-                0 25px 55px rgba(37, 99, 235, 0.07);
-
-            border: 1px solid rgba(229, 231, 235, 0.8);
+            padding: 18px;
         }
 
-        .card h2 {
-            font-size: 22px;
-            margin-bottom: 6px;
+        .table-wrapper table {
+            min-width: 850px;
         }
+    }
+</style>
+@endsection
 
-        .description {
-            color: #6b7280;
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
-
-        .success {
-            background: #dcfce7;
-            color: #166534;
-            padding: 12px 15px;
-            border-radius: 7px;
-            margin-bottom: 20px;
-            font-size: 14px;
-
-            box-shadow:
-                0 3px 7px rgba(22, 101, 52, 0.06),
-                0 7px 15px rgba(22, 101, 52, 0.04);
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-
-            border-radius: 9px;
-
-            box-shadow:
-                0 2px 5px rgba(0, 0, 0, 0.03),
-                0 7px 15px rgba(0, 0, 0, 0.04),
-                0 14px 28px rgba(0, 0, 0, 0.035);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-        }
-
-        th {
-            background: #f8fafc;
-            color: #374151;
-            font-size: 12px;
-            text-align: left;
-            padding: 15px 13px;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        td {
-            padding: 14px 13px;
-            border-bottom: 1px solid #e5e7eb;
-            font-size: 13px;
-
-            transition:
-                background 0.2s ease,
-                box-shadow 0.2s ease;
-        }
-
-        tr:hover td {
-            background: #f9fafb;
-
-            box-shadow:
-                inset 0 2px 0 rgba(37, 99, 235, 0.025),
-                inset 0 -2px 0 rgba(37, 99, 235, 0.025);
-        }
-
-        .ticket-number {
-            color: #2563eb;
-            font-weight: bold;
-
-            text-shadow:
-                0 1px 2px rgba(37, 99, 235, 0.08);
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 5px 9px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: bold;
-
-            box-shadow:
-                0 2px 5px rgba(0, 0, 0, 0.05),
-                0 4px 8px rgba(0, 0, 0, 0.025);
-        }
-
-        .priority-low {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .priority-medium {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .priority-high {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .priority-critical {
-            background: #7f1d1d;
-            color: white;
-
-            box-shadow:
-                0 3px 7px rgba(127, 29, 29, 0.18),
-                0 6px 12px rgba(127, 29, 29, 0.10);
-        }
-
-        .status-open {
-            background: #dbeafe;
-            color: #1d4ed8;
-        }
-
-        .status-in_progress {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .status-reopen {
-            background: #ffedd5;
-            color: #c2410c;
-        }
-
-        .status-resolved {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .status-closed {
-            background: #e5e7eb;
-            color: #374151;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 40px 20px;
-            color: #6b7280;
-
-            box-shadow:
-                inset 0 0 20px rgba(0, 0, 0, 0.015);
-        }
-
-        .empty p {
-            margin-bottom: 15px;
-        }
-
-        @media (max-width: 700px) {
-
-            .top-area {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 15px;
-            }
-
-            .card {
-                padding: 18px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<header class="header">
-
-    <div class="brand">
-
-        <img
-            src="{{ asset('images/gateway-logo.webp') }}"
-            alt="Gateway Logo"
-        >
-
-        <div>
-            <h1>IT Helpdesk Gateway</h1>
-            <p>Tiket Saya</p>
-        </div>
-
-    </div>
-
-    <div class="user-info">
-        <div>
-            {{ auth()->user()->name }}
-        </div>
-
-        <div class="role">
-            User
-        </div>
-
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-
-            <button type="submit" class="logout-btn">
-                Logout
-            </button>
-
-        </form>
-
-    </div>
-
-</header>
-
-<main class="container">
+@section('content')
 
     <div class="top-area">
 
@@ -405,10 +254,10 @@
 
     <div class="card">
 
-        <h2>Tiket Saya</h2>
+        <h2>Detail Pengerjaan</h2>
 
         <p class="description">
-            Daftar tiket yang telah Anda laporkan kepada tim IT.
+            Daftar tiket aktif yang sedang menunggu penanganan atau dalam proses pengerjaan oleh IT Support.
         </p>
 
         @if (session('success'))
@@ -457,21 +306,13 @@
 
                                 <td>
                                     @if ($ticket->priority === 'low')
-                                        <span class="badge priority-low">
-                                            Rendah
-                                        </span>
+                                        <span class="badge priority-low">Rendah</span>
                                     @elseif ($ticket->priority === 'medium')
-                                        <span class="badge priority-medium">
-                                            Sedang
-                                        </span>
+                                        <span class="badge priority-medium">Sedang</span>
                                     @elseif ($ticket->priority === 'high')
-                                        <span class="badge priority-high">
-                                            Tinggi
-                                        </span>
+                                        <span class="badge priority-high">Tinggi</span>
                                     @elseif ($ticket->priority === 'critical')
-                                        <span class="badge priority-critical">
-                                            Kritis
-                                        </span>
+                                        <span class="badge priority-critical">Kritis</span>
                                     @else
                                         <span class="badge" style="background:#f3f4f6; color:#6b7280;">
                                             Belum Ditentukan
@@ -487,6 +328,7 @@
                                             $ticket->status === 'assigned' => 'status-in_progress',
                                             $ticket->status === 'in_progress' && $ticket->reopen_reason => 'status-reopen',
                                             $ticket->status === 'in_progress' => 'status-in_progress',
+                                            $ticket->status === 'waiting' => 'status-waiting',
                                             $ticket->status === 'resolved' => 'status-resolved',
                                             $ticket->status === 'closed' => 'status-closed',
                                             default => 'status-closed',
@@ -497,6 +339,7 @@
                                             $ticket->status === 'assigned' => 'Ditugaskan',
                                             $ticket->status === 'in_progress' && $ticket->reopen_reason => 'Perbaikan Ulang',
                                             $ticket->status === 'in_progress' => 'Diproses',
+                                            $ticket->status === 'waiting' => 'Menunggu',
                                             $ticket->status === 'resolved' => 'Menunggu Konfirmasi',
                                             $ticket->status === 'closed' => 'Ditutup',
                                             default => ucfirst(str_replace('_', ' ', $ticket->status)),
@@ -514,14 +357,12 @@
                                 </td>
 
                                 <td>
-
                                     <a
                                         href="{{ route('tickets.show', $ticket->id) }}"
                                         class="detail-btn"
                                     >
                                         Lihat Detail
                                     </a>
-
                                 </td>
 
                             </tr>
@@ -538,10 +379,12 @@
 
             <div class="empty">
 
-                <p>Belum ada tiket yang Anda buat.</p>
+                <p>
+                    Belum ada tiket aktif saat ini.
+                </p>
 
                 <a href="{{ route('tickets.create') }}" class="btn-create">
-                    Buat Tiket Pertama
+                    Buat Tiket Baru
                 </a>
 
             </div>
@@ -550,7 +393,4 @@
 
     </div>
 
-</main>
-
-</body>
-</html>
+@endsection

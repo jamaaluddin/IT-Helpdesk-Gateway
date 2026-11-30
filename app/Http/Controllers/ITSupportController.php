@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Ticket;
 use App\Models\MaintenanceSchedule;
+use App\Models\TicketHandlingHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class ITSupportController extends Controller
 {
@@ -136,152 +138,14 @@ class ITSupportController extends Controller
     // ==========================================
 
 
-
     public function tickets(Request $request)
     {
         // MENENTUKAN FILTER PERIODE
         $period = $request->query('period', 'today');
 
-        if (!in_array($period, ['today', 'this_week', 'month'])) {
+        if (!in_array($period, ['today', 'this_week', 'month', 'all'])) {
             $period = 'today';
         }
-
-
-        // MENENTUKAN BULAN YANG DIPILIH
-        $selectedMonth = now()->startOfMonth();
-
-        if ($period === 'month') {
-
-            $requestedMonth = $request->query('month');
-
-            if (
-                $requestedMonth &&
-                preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $requestedMonth)
-            ) {
-                $selectedMonth = \Illuminate\Support\Carbon::parse(
-                    $requestedMonth . '-01'
-                )->startOfMonth();
-            }
-
-            // Tidak boleh memilih bulan masa depan
-            if ($selectedMonth->greaterThan(now()->startOfMonth())) {
-                $selectedMonth = now()->startOfMonth();
-            }
-        }
-
-
-        // MENENTUKAN BATAS TANGGAL
-        if ($period === 'today') {
-
-            $startDate = now()->startOfDay();
-            $endDate = now()->endOfDay();
-
-        } elseif ($period === 'this_week') {
-
-            // Senin sampai Jumat
-            $startDate = now()->startOfWeek(\Illuminate\Support\Carbon::MONDAY);
-
-            $endDate = $startDate->copy()
-                ->addDays(4)
-                ->endOfDay();
-
-        } else {
-
-            $startDate = $selectedMonth->copy()->startOfMonth();
-            $endDate = $selectedMonth->copy()->endOfMonth();
-        }
-
-
-        // ANTREAN 1: MENUNGGU PENILAIAN PRIORITAS
-        // Tidak dibatasi tanggal
-        $pendingPriorityTickets = Ticket::with([
-            'category',
-            'user',
-        ])
-            ->where('status', 'open')
-            ->whereNull('priority')
-            ->orderBy('created_at', 'asc')
-            ->get();
-
-
-        // ANTREAN 2: BERDASARKAN PRIORITAS
-        // Tidak dibatasi tanggal
-        $priorityQueueTickets = Ticket::with([
-            'category',
-            'user',
-        ])
-            ->whereNotNull('priority')
-            ->whereIn('status', ['open', 'assigned'])
-            ->orderByRaw("
-                CASE priority
-                    WHEN 'critical' THEN 1
-                    WHEN 'high' THEN 2
-                    WHEN 'medium' THEN 3
-                    WHEN 'low' THEN 4
-                    ELSE 5
-                END
-            ")
-            ->orderBy('created_at', 'asc')
-            ->get();
-
-
-        // ANTREAN 3: SEDANG DIKERJAKAN
-        // Mengikuti filter periode
-        $inProgressTickets = Ticket::with([
-            'category',
-            'user',
-        ])
-            ->where('status', 'in_progress')
-            ->whereBetween('created_at', [
-                $startDate,
-                $endDate
-            ])
-            ->orderBy('created_at', 'asc')
-            ->get();
-
-
-        // INFORMASI NAVIGASI BULAN
-        $monthLabel = ucfirst(
-            $selectedMonth->locale('id')->translatedFormat('F Y')
-        );
-
-        $monthValue = $selectedMonth->format('Y-m');
-
-        $previousMonth = $selectedMonth->copy()
-            ->subMonth()
-            ->format('Y-m');
-
-        $nextMonth = $selectedMonth->copy()
-            ->addMonth()
-            ->format('Y-m');
-
-        $canGoNextMonth = $selectedMonth->lessThan(
-            now()->startOfMonth()
-        );
-
-
-        return view('it-support.tickets.index', compact(
-            'pendingPriorityTickets',
-            'priorityQueueTickets',
-            'inProgressTickets',
-            'period',
-            'monthLabel',
-            'monthValue',
-            'previousMonth',
-            'nextMonth',
-            'canGoNextMonth'
-        ));
-    }
-
-    public function history(Request $request)
-    {
-        // MENENTUKAN FILTER PERIODE
-        $period = $request->query('period', 'today');
-
-        if (!in_array($period, ['today', 'this_week', 'month'])) {
-            $period = 'today';
-        }
-
 
         // MENENTUKAN BULAN YANG DIPILIH
         $selectedMonth = now()->startOfMonth();
@@ -305,7 +169,6 @@ class ITSupportController extends Controller
             }
         }
 
-
         // MENENTUKAN BATAS TANGGAL
         if ($period === 'today') {
 
@@ -321,31 +184,62 @@ class ITSupportController extends Controller
                 ->addDays(4)
                 ->endOfDay();
 
-        } else {
+        } elseif ($period === 'month') {
 
             $startDate = $selectedMonth->copy()->startOfMonth();
             $endDate = $selectedMonth->copy()->endOfMonth();
         }
 
-
-        // RIWAYAT TIKET
-        // Hanya status resolved dan closed
-        // Mengikuti filter periode
-        $tickets = Ticket::with([
+        // ANTREAN 1: MENUNGGU PENILAIAN PRIORITAS
+        // Tidak dibatasi tanggal
+        $pendingPriorityTickets = Ticket::with([
             'category',
-            'user'
+            'user',
         ])
-            ->whereIn('status', [
-                'resolved',
-                'closed',
-            ])
-            ->whereBetween('created_at', [
-                $startDate,
-                $endDate
-            ])
-            ->latest()
+            ->where('status', 'open')
+            ->whereNull('priority')
+            ->orderBy('created_at', 'asc')
             ->get();
 
+        // ANTREAN 2: BERDASARKAN PRIORITAS
+        // Tidak dibatasi tanggal
+        $priorityQueueTickets = Ticket::with([
+            'category',
+            'user',
+        ])
+            ->whereNotNull('priority')
+            ->whereIn('status', ['open', 'assigned'])
+            ->orderByRaw("
+                CASE priority
+                    WHEN 'critical' THEN 1
+                    WHEN 'high' THEN 2
+                    WHEN 'medium' THEN 3
+                    WHEN 'low' THEN 4
+                    ELSE 5
+                END
+            ")
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        // ANTREAN 3: SEDANG DIKERJAKAN
+        // Mengikuti filter periode
+        $inProgressQuery = Ticket::with([
+            'category',
+            'user',
+        ])
+            ->where('status', 'in_progress');
+
+        // Jika bukan Semua Periode, terapkan batas tanggal
+        if ($period !== 'all') {
+            $inProgressQuery->whereBetween('created_at', [
+                $startDate,
+                $endDate,
+            ]);
+        }
+
+        $inProgressTickets = $inProgressQuery
+            ->orderBy('created_at', 'asc')
+            ->get();
 
         // INFORMASI NAVIGASI BULAN
         $monthLabel = ucfirst(
@@ -366,6 +260,115 @@ class ITSupportController extends Controller
             now()->startOfMonth()
         );
 
+        return view('it-support.tickets.index', compact(
+            'pendingPriorityTickets',
+            'priorityQueueTickets',
+            'inProgressTickets',
+            'period',
+            'monthLabel',
+            'monthValue',
+            'previousMonth',
+            'nextMonth',
+            'canGoNextMonth'
+        ));
+    }
+
+
+
+    public function history(Request $request)
+    {
+        // MENENTUKAN FILTER PERIODE
+        $period = $request->query('period', 'today');
+
+        if (!in_array($period, ['today', 'this_week', 'month', 'all'])) {
+            $period = 'today';
+        }
+
+        // MENENTUKAN BULAN YANG DIPILIH
+        $selectedMonth = now()->startOfMonth();
+
+        if ($period === 'month') {
+
+            $requestedMonth = $request->query('month');
+
+            if (
+                $requestedMonth &&
+                preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $requestedMonth)
+            ) {
+                $selectedMonth = Carbon::parse(
+                    $requestedMonth . '-01'
+                )->startOfMonth();
+            }
+
+            // Tidak boleh memilih bulan masa depan
+            if ($selectedMonth->greaterThan(now()->startOfMonth())) {
+                $selectedMonth = now()->startOfMonth();
+            }
+        }
+
+        // MENENTUKAN BATAS TANGGAL
+        if ($period === 'today') {
+
+            $startDate = now()->startOfDay();
+            $endDate = now()->endOfDay();
+
+        } elseif ($period === 'this_week') {
+
+            // Senin sampai Jumat
+            $startDate = now()->startOfWeek(Carbon::MONDAY);
+
+            $endDate = $startDate->copy()
+                ->addDays(4)
+                ->endOfDay();
+
+        } elseif ($period === 'month') {
+
+            $startDate = $selectedMonth->copy()->startOfMonth();
+            $endDate = $selectedMonth->copy()->endOfMonth();
+        }
+
+        // RIWAYAT TIKET
+        // Hanya status resolved dan closed
+        // Mengikuti filter periode
+        $ticketsQuery = Ticket::with([
+            'category',
+            'user',
+        ])
+            ->whereIn('status', [
+                'resolved',
+                'closed',
+            ]);
+
+        // Jika bukan Semua Periode, terapkan batas tanggal
+        if ($period !== 'all') {
+            $ticketsQuery->whereBetween('created_at', [
+                $startDate,
+                $endDate,
+            ]);
+        }
+
+        $tickets = $ticketsQuery
+            ->latest()
+            ->get();
+
+        // INFORMASI NAVIGASI BULAN
+        $monthLabel = ucfirst(
+            $selectedMonth->locale('id')->translatedFormat('F Y')
+        );
+
+        $monthValue = $selectedMonth->format('Y-m');
+
+        $previousMonth = $selectedMonth->copy()
+            ->subMonth()
+            ->format('Y-m');
+
+        $nextMonth = $selectedMonth->copy()
+            ->addMonth()
+            ->format('Y-m');
+
+        $canGoNextMonth = $selectedMonth->lessThan(
+            now()->startOfMonth()
+        );
 
         return view(
             'it-support.tickets.history',
@@ -380,6 +383,7 @@ class ITSupportController extends Controller
             )
         );
     }
+
 
     // ==========================================
     // DETAIL TIKET
@@ -407,31 +411,55 @@ class ITSupportController extends Controller
     // AMBIL TIKET
     // ==========================================
 
-    public function take(Ticket $ticket)
+  public function take(Ticket $ticket)
     {
+        $result = DB::transaction(function () use ($ticket) {
+            $lockedTicket = Ticket::whereKey($ticket->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-    if ($ticket->status !== 'open') {
+            if ($lockedTicket->status !== 'open') {
+                return [
+                    'success' => false,
+                    'message' => 'Tiket ini sudah tidak tersedia untuk diambil.',
+                ];
+            }
+
+            if ($lockedTicket->priority === null) {
+                return [
+                    'success' => false,
+                    'message' => 'Tentukan prioritas tiket terlebih dahulu.',
+                ];
+            }
+
+            if (
+                $lockedTicket->assigned_to !== null &&
+                (int) $lockedTicket->assigned_to !== (int) auth()->id()
+            ) {
+                return [
+                    'success' => false,
+                    'message' => 'Tiket ini sudah ditugaskan kepada IT Support lain.',
+                ];
+            }
+
+            $lockedTicket->update([
+                'assigned_to' => auth()->id(),
+                'status' => 'assigned',
+                'assigned_at' => $lockedTicket->assigned_at ?? now(),
+            ]);
+
+            return [
+                'success' => true,
+                'message' => 'Tiket berhasil diambil.',
+            ];
+        });
+
         return redirect()
             ->route('it-support.tickets.show', $ticket)
-            ->with('error', 'Tiket ini sudah tidak tersedia untuk diambil.');
-    }
-
-    if ($ticket->priority === null) {
-        return redirect()
-            ->route('it-support.tickets.show', $ticket)
-            ->with('error', 'Tentukan prioritas tiket terlebih dahulu.');
-    }
-
-    $ticket->update([
-        'assigned_to' => auth()->id(),
-        'status' => 'assigned',
-        'assigned_at' => now(),
-    ]);
-
-    return redirect()
-        ->route('it-support.tickets.show', $ticket)
-        ->with('success', 'Tiket berhasil diambil.');
-
+            ->with(
+                $result['success'] ? 'success' : 'error',
+                $result['message']
+            );
     }
 
     // ==========================================
@@ -441,29 +469,166 @@ class ITSupportController extends Controller
 
     public function start(Ticket $ticket)
     {
-        if (! in_array($ticket->status, ['open', 'assigned'])) {
-            return redirect()
-                ->route('it-support.tickets')
-                ->with('error', 'Tiket ini tidak dapat dimulai.');
+        $result = DB::transaction(function () use ($ticket) {
+            $lockedTicket = Ticket::whereKey($ticket->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! in_array($lockedTicket->status, ['open', 'assigned'])) {
+                return [
+                    'success' => false,
+                    'message' => 'Tiket ini tidak dapat dimulai.',
+                ];
             }
 
-        if ($ticket->priority === null) {
-            return redirect()
-                ->route('it-support.tickets')
-                ->with('error', 'Tentukan prioritas tiket terlebih dahulu.');
+            if ($lockedTicket->priority === null) {
+                return [
+                    'success' => false,
+                    'message' => 'Tentukan prioritas tiket terlebih dahulu.',
+                ];
             }
 
-            $ticket->update([
+            if (
+                $lockedTicket->assigned_to !== null &&
+                (int) $lockedTicket->assigned_to !== (int) auth()->id()
+            ) {
+                return [
+                    'success' => false,
+                    'message' => 'Tiket ini sudah ditugaskan kepada IT Support lain.',
+                ];
+            }
+
+            $lockedTicket->update([
                 'assigned_to' => auth()->id(),
-                'assigned_at' => $ticket->assigned_at ?? now(),
+                'assigned_at' => $lockedTicket->assigned_at ?? now(),
                 'status' => 'in_progress',
-           ]);
+            ]);
 
-            return redirect()
-                ->route('it-support.tickets')
-                ->with('success', 'Tiket berhasil mulai ditangani.');
+            return [
+                'success' => true,
+                'message' => 'Tiket berhasil mulai ditangani.',
+            ];
+        });
+
+        return redirect()
+            ->route('it-support.tickets')
+            ->with(
+                $result['success'] ? 'success' : 'error',
+                $result['message']
+            );
     }
+    // ==========================================
+    // UBAH METODE PENANGANAN TIKET
+    // ==========================================
 
+    public function changeHandlingMethod(Request $request, Ticket $ticket)
+    {
+        $request->validate([
+            'handling_method' => 'required|in:in_person,remote',
+        ]);
+
+        // Pastikan tiket ditangani oleh IT Support yang sedang login
+        if ($ticket->assigned_to !== auth()->id()) {
+            return back()->with(
+                'error',
+                'Anda tidak memiliki akses untuk mengubah metode penanganan tiket ini.'
+            );
+        }
+
+        // Tiket yang sudah selesai atau ditutup tidak dapat diubah
+        if (in_array($ticket->status, ['resolved', 'closed'])) {
+            return back()->with(
+                'error',
+                'Metode penanganan tidak dapat diubah karena tiket sudah selesai.'
+            );
+        }
+
+        if (!in_array($ticket->status, ['assigned', 'in_progress', 'waiting'])) {
+            return back()->with(
+                'error',
+                'Status tiket tidak memungkinkan perubahan metode penanganan.'
+            );
+        }
+
+        $newMethod = $request->handling_method;
+
+        // Tidak perlu menyimpan perubahan jika metodenya sama
+        if ($ticket->handling_method === $newMethod) {
+            return back()->with(
+                'info',
+                'Metode penanganan tiket tidak mengalami perubahan.'
+            );
+        }
+
+        DB::transaction(function () use ($ticket, $newMethod) {
+
+            $currentTicket = Ticket::whereKey($ticket->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $previousMethod = $currentTicket->handling_method;
+            $previousStatus = $currentTicket->status;
+
+            // Jika tiket sedang menunggu informasi User,
+            // ambil status sebelum tiket masuk status waiting.
+            $resumeStatus = $previousStatus;
+
+            if ($previousStatus === 'waiting') {
+                $previousHistory = TicketHandlingHistory::where(
+                    'ticket_id',
+                    $currentTicket->id
+                )
+                    ->where('new_status', 'waiting')
+                    ->latest()
+                    ->first();
+
+                $resumeStatus = $previousHistory?->resume_status
+                    ?? 'assigned';
+            }
+
+            $newStatus = $resumeStatus;
+
+            // Jika metode diubah menjadi Remote,
+            // periksa apakah informasi Remote sudah tersedia.
+            if ($newMethod === 'remote') {
+
+                $remoteInformationIncomplete =
+                    blank($currentTicket->remote_application) ||
+                    blank($currentTicket->remote_address) ||
+                    blank($currentTicket->remote_password);
+
+                if ($remoteInformationIncomplete) {
+                    $newStatus = 'waiting';
+                }
+            }
+
+            // Simpan perubahan metode dan status tiket
+            $currentTicket->update([
+                'handling_method' => $newMethod,
+                'status' => $newStatus,
+            ]);
+
+            // Catat riwayat perubahan metode
+            TicketHandlingHistory::create([
+                'ticket_id' => $currentTicket->id,
+                'previous_method' => $previousMethod,
+                'new_method' => $newMethod,
+                'previous_status' => $previousStatus,
+                'new_status' => $newStatus,
+                'resume_status' => $resumeStatus,
+                'changed_by' => auth()->id(),
+            ]);
+        });
+
+        return redirect()
+            ->route('it-support.tickets.show', $ticket)
+            ->with(
+                'success',
+                $newMethod === 'remote'
+                    ? 'Metode penanganan berhasil diubah menjadi Remote.'
+                    : 'Metode penanganan berhasil diubah menjadi Offline.'
+            );
+    }
 
     // ==========================================
     // SELESAIKAN TIKET

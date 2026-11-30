@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Models\Asset;
+use App\Models\TicketHandlingHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -27,15 +28,31 @@ class TicketController extends Controller
        ));
     }
 
-   public function index()
+    public function index()
     {
         $tickets = Ticket::where('user_id', auth()->id())
-            ->where('status', '!=', 'closed')
+            ->whereIn('status', [
+                'open',
+                'assigned',
+                'in_progress',
+                'waiting',
+            ])
             ->with('category')
             ->latest()
             ->get();
 
         return view('user.tickets.index', compact('tickets'));
+    }
+
+    public function history()
+    {
+        $tickets = Ticket::where('user_id', auth()->id())
+            ->where('status', 'closed')
+            ->with('category')
+            ->latest()
+            ->get();
+
+        return view('user.tickets.history', compact('tickets'));
     }
 
     public function show(Ticket $ticket)
@@ -53,6 +70,76 @@ class TicketController extends Controller
         ]);
 
         return view('user.tickets.show', compact('ticket'));
+    }
+
+    // ==========================================
+    // USER MENGIRIM INFORMASI REMOTE
+    // ==========================================
+
+    public function submitRemoteInformation(Request $request, Ticket $ticket)
+    {
+        // Validasi informasi Remote
+        $request->validate([
+            'remote_application' => 'required|in:anydesk,teamviewer,ultraviewer',
+            'remote_address' => 'required|string|max:255',
+            'remote_password' => 'required|string|max:255',
+        ]);
+
+        DB::transaction(function () use ($request, $ticket) {
+
+            $currentTicket = Ticket::whereKey($ticket->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Pastikan hanya pemilik tiket yang dapat mengirim informasi
+            if ($currentTicket->user_id != auth()->id()) {
+                abort(403);
+            }
+
+            // Hanya tiket yang menunggu informasi Remote yang dapat diperbarui
+            if (
+                $currentTicket->status !== 'waiting' ||
+                $currentTicket->handling_method !== 'remote'
+            ) {
+                abort(403);
+            }
+
+            // Ambil status tiket sebelum masuk ke status waiting
+            $history = TicketHandlingHistory::where(
+                'ticket_id',
+                $currentTicket->id
+            )
+                ->where('new_method', 'remote')
+                ->where('new_status', 'waiting')
+                ->latest()
+                ->first();
+
+            if (!$history) {
+                abort(403);
+            }
+
+            $resumeStatus = $history->resume_status;
+
+            // Pastikan status sebelumnya valid
+            if (!in_array($resumeStatus, ['open', 'assigned', 'in_progress'])) {
+                $resumeStatus = 'assigned';
+            }
+
+            // Simpan informasi Remote dan kembalikan status tiket
+            $currentTicket->update([
+                'remote_application' => $request->remote_application,
+                'remote_address' => $request->remote_address,
+                'remote_password' => $request->remote_password,
+                'status' => $resumeStatus,
+            ]);
+        });
+
+        return redirect()
+            ->route('tickets.show', $ticket)
+            ->with(
+                'success',
+                'Informasi Remote berhasil dikirim. Tiket kembali ke antrean IT Support.'
+            );
     }
 
     public function store(Request $request)
