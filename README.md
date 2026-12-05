@@ -39,8 +39,8 @@ Fitur utama:
 - Membuat tiket
 - Melihat tiket sendiri
 - Melihat status tiket
+- Melihat riwayat tiket
 - Melihat informasi maintenance yang berkaitan dengan perangkatnya
-- Konfirmasi hasil maintenance
 
 ---
 
@@ -60,6 +60,7 @@ Fitur utama:
 - Maintenance Internet/Server
 - Melihat riwayat maintenance
 - Mengelola informasi penanganan
+- Membuat surat berita acara
 
 Metode penanganan yang tersedia:
 
